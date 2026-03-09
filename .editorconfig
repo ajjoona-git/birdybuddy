@@ -1,0 +1,60 @@
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+# Java (Spring Boot)
+[*.java]
+indent_style = space
+indent_size = 4
+
+# Gradle
+[*.gradle]
+indent_style = space
+indent_size = 4
+
+[*.gradle.kts]
+indent_style = space
+indent_size = 4
+
+# Python (FastAPI / PySpark / mock_edge)
+[*.py]
+indent_style = space
+indent_size = 4
+
+# JavaScript / TypeScript (React)
+[*.{js,jsx,ts,tsx}]
+indent_style = space
+indent_size = 2
+
+# Web assets
+[*.{html,css,scss}]
+indent_style = space
+indent_size = 2
+
+# Config & Data formats
+[*.{json,yaml,yml}]
+indent_style = space
+indent_size = 2
+
+# XML (Hadoop core-site.xml 등)
+[*.xml]
+indent_style = space
+indent_size = 4
+
+# SQL
+[*.sql]
+indent_style = space
+indent_size = 2
+
+# Dockerfile
+[Dockerfile*]
+indent_style = space
+indent_size = 4
+
+# Markdown
+[*.md]
+trim_trailing_whitespace = false

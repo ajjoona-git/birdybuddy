@@ -1,0 +1,122 @@
+# =============================================================================
+# Environment & Secrets
+# =============================================================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+
+# =============================================================================
+# Frontend (React + TypeScript)
+# =============================================================================
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+frontend/.next/
+frontend/.cache/
+frontend/coverage/
+frontend/*.local
+
+# =============================================================================
+# Backend (Spring Boot / Gradle)
+# =============================================================================
+backend/.gradle/
+backend/build/
+backend/out/
+backend/*.log
+!backend/gradle/wrapper/gradle-wrapper.jar
+!backend/gradlew
+!backend/gradlew.bat
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# =============================================================================
+# Python services (ai / mock_edge / data_pipeline)
+# =============================================================================
+**/__pycache__/
+**/*.pyc
+**/.venv/
+**/venv/
+**/.pytest_cache/
+**/.mypy_cache/
+
+# YOLO artifacts (ai/)
+ai/runs/
+ai/weights/*.pt
+ai/weights/*.onnx
+ai/data/raw/
+
+# mock_edge generated data
+mock_edge/data/
+
+# data_pipeline outputs
+data_pipeline/output/
+data_pipeline/checkpoints/
+
+# =============================================================================
+# Infra (Terraform / Docker)
+# =============================================================================
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.backup
+infra/terraform/*.tfvars
+!infra/terraform/*.tfvars.example
+infra/terraform/.terraform.lock.hcl
+
+# =============================================================================
+# OS & Editors
+# =============================================================================
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+
+# Windows
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+*.swp
+*.swo
+
+# IntelliJ IDEA / JetBrains
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+.idea_modules/
+
+# VSCode (keep shared settings, ignore personal)
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+
+# =============================================================================
+# Logs & Temp
+# =============================================================================
+*.log
+logs/
+tmp/
+temp/
+
+
+# AI Agents
+CLAUDE.md
+gemini.md
+references/

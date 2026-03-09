@@ -1,0 +1,79 @@
+stages:
+  - build
+  - deploy
+
+# ===== Build =====
+# 경로 기반 필터링: 변경된 서비스만 빌드합니다.
+# 실제 docker build/push 명령은 각 서비스 Dockerfile 작성 시 주석 해제하세요.
+
+build-frontend:
+  stage: build
+  rules:
+    - changes:
+        - frontend/**/*
+  script:
+    - echo "build frontend"
+    # - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA frontend/
+    # - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
+
+build-backend:
+  stage: build
+  rules:
+    - changes:
+        - backend/**/*
+  script:
+    - echo "build backend"
+    # - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA backend/
+    # - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+
+build-ai:
+  stage: build
+  rules:
+    - changes:
+        - ai/**/*
+  script:
+    - echo "build ai"
+    # - docker build -t $CI_REGISTRY_IMAGE/ai:$CI_COMMIT_SHORT_SHA ai/
+    # - docker push $CI_REGISTRY_IMAGE/ai:$CI_COMMIT_SHORT_SHA
+
+build-mock-edge:
+  stage: build
+  rules:
+    - changes:
+        - mock_edge/**/*
+  script:
+    - echo "build mock_edge"
+    # - docker build -t $CI_REGISTRY_IMAGE/mock_edge:$CI_COMMIT_SHORT_SHA mock_edge/
+    # - docker push $CI_REGISTRY_IMAGE/mock_edge:$CI_COMMIT_SHORT_SHA
+
+build-data-pipeline:
+  stage: build
+  rules:
+    - changes:
+        - data_pipeline/**/*
+  script:
+    - echo "build data_pipeline"
+    # - docker build -t $CI_REGISTRY_IMAGE/data_pipeline:$CI_COMMIT_SHORT_SHA data_pipeline/
+    # - docker push $CI_REGISTRY_IMAGE/data_pipeline:$CI_COMMIT_SHORT_SHA
+
+# ===== Deploy =====
+# dev 브랜치: 스테이징 배포 / main 브랜치: 프로덕션 배포
+# SSH 배포 스크립트는 infra/ 작성 완료 후 추가합니다.
+
+deploy-staging:
+  stage: deploy
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev"'
+  script:
+    - echo "deploy to staging"
+    # - ssh ubuntu@$EC2_DATA_HOST "cd ~/infra/ec2-data && docker compose pull && docker compose up -d"
+    # - ssh ubuntu@$EC2_APP_HOST  "cd ~/infra/ec2-app  && docker compose pull && docker compose up -d"
+
+deploy-production:
+  stage: deploy
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  script:
+    - echo "deploy to production"
+    # - ssh ubuntu@$EC2_DATA_HOST "cd ~/infra/ec2-data && docker compose pull && docker compose up -d"
+    # - ssh ubuntu@$EC2_APP_HOST  "cd ~/infra/ec2-app  && docker compose pull && docker compose up -d"
