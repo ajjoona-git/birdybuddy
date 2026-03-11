@@ -1,0 +1,165 @@
+-- ============================================
+-- 허수아비 Bird-Strike 예방 시스템 - PostgreSQL 초기 스키마
+-- ERD.sql 기반 + Spark Batch 적재용 테이블 추가
+-- ============================================
+
+-- ============================================
+-- 1. 마스터 테이블
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS airport (
+    airport_id    SERIAL PRIMARY KEY,
+    name          VARCHAR(255),
+    iata_code     VARCHAR(10),
+    icao_code     VARCHAR(10),
+    lat           DECIMAL(10, 6),
+    lon           DECIMAL(10, 6)
+);
+
+-- 서산공항 초기 데이터
+INSERT INTO airport (name, iata_code, icao_code, lat, lon)
+VALUES ('서산공항', 'HMY', 'RKTP', 36.7040, 126.4860)
+ON CONFLICT DO NOTHING;
+
+-- ============================================
+-- 2. 단기(실시간) 테이블
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS radar_sensor (
+    radar_id      SERIAL,
+    key           VARCHAR(255) NOT NULL,
+    airport_id    INT REFERENCES airport(airport_id),
+    map_x         DECIMAL(10, 2),
+    map_y         DECIMAL(10, 2),
+    height        INT,
+    created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (radar_id, key)
+);
+
+CREATE TABLE IF NOT EXISTS camera (
+    camera_id     SERIAL PRIMARY KEY,
+    airport_id    INT REFERENCES airport(airport_id),
+    name          VARCHAR(100),
+    stream_url    VARCHAR(255),
+    lat           DECIMAL(10, 6),
+    lon           DECIMAL(10, 6),
+    map_x         DECIMAL(10, 2),
+    map_y         DECIMAL(10, 2),
+    heading_deg   INT,
+    fov_deg       INT,
+    is_active     BOOLEAN DEFAULT TRUE,
+    created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ============================================
+-- 3. CCTV 영상 탐지 테이블
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS cctv_frame_ingest (
+    ingest_id      SERIAL PRIMARY KEY,
+    camera_id      INT REFERENCES camera(camera_id),
+    ingested_at    TIMESTAMP,
+    s3_path        VARCHAR(255),      -- MinIO/HDFS 경로
+    frame_width    INT,
+    frame_height   INT,
+    model_version  VARCHAR(50)
+);
+
+CREATE TABLE IF NOT EXISTS cctv_detection (
+    detection_id   SERIAL PRIMARY KEY,
+    ingest_id      INT REFERENCES cctv_frame_ingest(ingest_id),
+    object_class   VARCHAR(50) DEFAULT 'bird',
+    confidence     DECIMAL(5, 2),
+    bbox_x         INT,
+    bbox_y         INT,
+    bbox_w         INT,
+    bbox_h         INT
+);
+
+-- ============================================
+-- 4. 장기(배치) 분석 테이블 - Spark Batch 적재 대상
+-- ============================================
+
+-- 레이더 히트맵 집계 (Spark Batch → PostgreSQL)
+CREATE TABLE IF NOT EXISTS long_term_radar_heatmap (
+    id              SERIAL PRIMARY KEY,
+    agg_start       TIMESTAMP NOT NULL,
+    agg_end         TIMESTAMP NOT NULL,
+    altitude_filter INT,               -- 고도 필터 기준값(미터)
+    grid_x          INT NOT NULL,      -- 가로 grid index
+    grid_y          INT NOT NULL,      -- 세로 grid index
+    center_lat      DECIMAL(10, 6),
+    center_lon      DECIMAL(10, 6),
+    min_lat         DECIMAL(10, 6),
+    min_lon         DECIMAL(10, 6),
+    max_lat         DECIMAL(10, 6),
+    max_lon         DECIMAL(10, 6),
+    bird_count      INT DEFAULT 0,     -- 해당 셀 내 탐지 개체 수
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 장기 리포트 (일별 이벤트 레벨별 집계)
+CREATE TABLE IF NOT EXISTS longterm_report (
+    agg_date        DATE NOT NULL,
+    level           INT NOT NULL,      -- L1=1, L2=2, L3=3
+    airport_id      INT NOT NULL REFERENCES airport(airport_id),
+    event_count     INT,
+    avg_risk_score  DECIMAL(5, 2),
+    created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (agg_date, level, airport_id)
+);
+
+-- ============================================
+-- 5. Spark Streaming/Batch 통계 적재 테이블
+-- ============================================
+
+-- 레이더 시간별 통계 (Spark Streaming 1시간 윈도우 → PostgreSQL)
+CREATE TABLE IF NOT EXISTS radar_hourly_stats (
+    id               SERIAL PRIMARY KEY,
+    report_date      DATE NOT NULL,
+    hour             INT NOT NULL CHECK (hour >= 0 AND hour <= 23),
+    detection_count  INT NOT NULL DEFAULT 0,
+    avg_altitude     DECIMAL(10, 2),
+    avg_velocity     DECIMAL(10, 2),
+    max_altitude     DECIMAL(10, 2),
+    min_distance     DECIMAL(10, 2),
+    created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (report_date, hour)
+);
+
+-- 레이더 일별 요약 (Spark Batch 일별 집계 → PostgreSQL)
+CREATE TABLE IF NOT EXISTS radar_daily_summary (
+    id               SERIAL PRIMARY KEY,
+    report_date      DATE NOT NULL UNIQUE,
+    total_count      INT NOT NULL DEFAULT 0,
+    avg_altitude     DECIMAL(10, 2),
+    avg_velocity     DECIMAL(10, 2),
+    max_altitude     DECIMAL(10, 2),
+    low_alt_count    INT DEFAULT 0,    -- 저고도(0~100m) 탐지 수
+    mid_alt_count    INT DEFAULT 0,    -- 중고도(100~300m) 탐지 수
+    high_alt_count   INT DEFAULT 0,    -- 고고도(300m+) 탐지 수
+    created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 영상 이벤트 통계 (Spark Batch 일별 집계 → PostgreSQL)
+CREATE TABLE IF NOT EXISTS video_daily_stats (
+    id               SERIAL PRIMARY KEY,
+    report_date      DATE NOT NULL,
+    camera_id        INT REFERENCES camera(camera_id),
+    detection_count  INT NOT NULL DEFAULT 0,
+    avg_confidence   DECIMAL(5, 4),
+    created_at       TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE (report_date, camera_id)
+);
+
+-- ============================================
+-- 6. 인덱스
+-- ============================================
+
+CREATE INDEX IF NOT EXISTS idx_radar_hourly_date ON radar_hourly_stats(report_date);
+CREATE INDEX IF NOT EXISTS idx_radar_daily_date ON radar_daily_summary(report_date);
+CREATE INDEX IF NOT EXISTS idx_video_daily_date ON video_daily_stats(report_date);
+CREATE INDEX IF NOT EXISTS idx_heatmap_time ON long_term_radar_heatmap(agg_start, agg_end);
+CREATE INDEX IF NOT EXISTS idx_heatmap_grid ON long_term_radar_heatmap(grid_x, grid_y);
+CREATE INDEX IF NOT EXISTS idx_longterm_report_date ON longterm_report(agg_date);

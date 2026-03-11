@@ -1,3 +1,13 @@
+# ============================================
+# EC2 App Node - 애플리케이션 인프라
+# (Nginx, PostgreSQL, MinIO, Backend, Frontend)
+# ============================================
+# 사용법:
+#   docker compose up -d
+#   docker compose down       # 데이터 유지
+#   docker compose down -v    # 데이터 삭제
+# ============================================
+
 services:
   # ── PostgreSQL ────────────────────────────────────────────────────
   postgres:
@@ -9,6 +19,15 @@ services:
       - "5430:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+      - ./postgresql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - app-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d birdybuddy"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   # ── MinIO (S3-compatible object storage) ─────────────────────────
   minio:
@@ -22,6 +41,8 @@ services:
       - "9001:9001"   # Web Console
     volumes:
       - minio_data:/data
+    networks:
+      - app-net
 
   # ── Backend (Spring Boot) ─────────────────────────────────────────
   backend:
@@ -30,10 +51,14 @@ services:
     restart: always
     env_file: ../../backend/.env
     depends_on:
-      - postgres
-      - minio
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_started
     ports:
       - "8080:8080"
+    networks:
+      - app-net
 
   # ── Frontend (React / nginx) ──────────────────────────────────────
   frontend:
@@ -49,7 +74,13 @@ services:
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/certs:/etc/nginx/certs:ro
+    networks:
+      - app-net
 
 volumes:
   postgres_data:
   minio_data:
+
+networks:
+  app-net:
+    driver: bridge
