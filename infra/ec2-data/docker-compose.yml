@@ -72,6 +72,10 @@ services:
       SPARK_MODE: worker
       SPARK_MASTER_URL: spark://spark-master:7077
     restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 3G
 
   # ── Media Proxy (MediaMTX / RTSP→WebRTC) ─────────────────────────
   media-proxy:
@@ -91,6 +95,10 @@ services:
     depends_on:
       - kafka
     restart: always
+    deploy:
+      resources:
+        limits:
+          memory: 2G
 
   # ── Mock Edge (CCTV/Radar 시뮬레이터) ────────────────────────────
   mock-edge:
