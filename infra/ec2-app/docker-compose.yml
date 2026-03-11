@@ -1,0 +1,40 @@
+# ============================================
+# EC2 App Node - 서빙 레이어 (PostgreSQL)
+# ============================================
+# 사용법:
+#   docker compose up -d
+#   docker compose down       # 데이터 유지
+#   docker compose down -v    # 데이터 삭제
+# ============================================
+
+services:
+  # ============================================
+  # PostgreSQL (결과 저장 / 서빙 레이어 DB)
+  # ============================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=birdstrike
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgresql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - app-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d birdstrike"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  postgres_data:
+
+networks:
+  app-net:
+    driver: bridge
