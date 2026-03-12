@@ -20,14 +20,17 @@ const centerX = 49;
 const centerY = 49;
 const radius = 50;
 
-// 데이터를 매핑할 때 원형 영역 내부인지 확인
-// const filteredData = chartData
-//   .filter(d => {
-//     const dx = d.x - centerX;
-//     const dy = d.y - centerY;
-//     return Math.sqrt(dx * dx + dy * dy) < radius;
-//   })
-//   .map(d => [d.x, d.y, d.count]);
+const processedData = chartData.map(d => {
+  const dx = d.x - centerX;
+  const dy = d.y - centerY;
+  const isInside = Math.sqrt(dx * dx + dy * dy) < radius;
+
+  return {
+    ...d,
+    // 원 안이면 그대로, 밖이면 0으로 변경
+    count: isInside ? d.count : null
+  };
+});
 
 export const HeatmapSectionArea = () => {
   // 2. 히트맵 설정 옵션
@@ -48,11 +51,11 @@ export const HeatmapSectionArea = () => {
       show: false,
       min: 0,
       max: 350,
-      inRange: {color: ['#0000ff', '#4682b4', '#ffff00', '#ff8c00', '#ff0000']}
+      inRange: {color: ['#ffffff', '#4682b4', '#ffff00', '#ff8c00', '#ff0000']}
     },
     series: [{
       type: 'heatmap',
-      data: chartData.map(d => [d.x, d.y, d.count]),
+      data: processedData.map(d => [d.x, d.y, d.count]),
       emphasis: { disabled: true}
     }]
   };
