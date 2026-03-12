@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>허수아비 - 타겟 페르소나 및 요구사항</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #0b1a30;
+        }
+        .slide-container {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            overflow: hidden;
+            background-color: #0b1a30;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Background Decor -->
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 0px; top: 0px; width: 1280px; height: 720px; background-color: #0b1a30; z-index: 1;"></div>
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 0px; top: 0px; width: 1280px; height: 200px; opacity: 0.05; z-index: 1;">
+<svg height="200" width="1280" xmlns="http://www.w3.org/2000/svg">
+<path d="M-100,50 Q400,150 800,50 T1400,100" fill="none" stroke="#ffffff" stroke-width="2"></path>
+<path d="M-100,100 Q400,200 800,100 T1400,150" fill="none" stroke="#4a90e2" stroke-width="4"></path>
+</svg>
+</div>
+<!-- Header -->
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 80px; top: 60px; width: 8px; height: 40px; background-color: #4a90e2; z-index: 1;"></div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 110px; top: 55px; width: 1000px; height: 60px; z-index: 10;">
+<p style="margin: 0; font-size: 36px; font-weight: 700; color: #ffffff; letter-spacing: -1px;">타겟 페르소나 및 요구사항</p>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 110px; top: 110px; width: 1000px; height: 30px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 400; color: #a0c2e8;">시스템의 핵심 사용자층과 그들이 겪고 있는 문제 및 필요사항 분석</p>
+</div>
+<!-- Persona 1 Card Background -->
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 80px; top: 170px; width: 540px; height: 480px; background-color: rgba(255, 255, 255, 0.03); border: 1px solid rgba(74, 144, 226, 0.3); border-top: 4px solid #4a90e2; border-radius: 8px; z-index: 1;"></div>
+<!-- Persona 1 Header -->
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 120px; top: 200px; width: 50px; height: 50px; z-index: 10;">
+<i class="fas fa-user-shield" style="font-size: 40px; color: #4a90e2;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 190px; top: 195px; width: 400px; height: 60px; z-index: 10;">
+<p style="margin: 0; font-size: 24px; font-weight: 700; color: #ffffff;">공항 조류 퇴치반(BAT) 팀장</p>
+<p style="margin: 0; font-size: 16px; font-weight: 400; color: #a0c2e8; margin-top: 5px;">현장 순찰 및 물리적 퇴치 총괄</p>
+</div>
+<!-- Persona 1 Details -->
+<!-- Goals -->
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 120px; top: 290px; width: 24px; height: 24px; z-index: 10;">
+<i class="fas fa-bullseye" style="font-size: 20px; color: #2ecc71;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 160px; top: 285px; width: 440px; height: 60px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; margin-bottom: 5px;">목표 (Goals)</p>
+<p style="margin: 0; font-size: 15px; font-weight: 400; color: #d0d0d0;">활주로 조류 사전 차단, 순찰 효율 극대화</p>
+</div>
+<!-- Pain Points -->
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 120px; top: 370px; width: 24px; height: 24px; z-index: 10;">
+<i class="fas fa-bolt" style="font-size: 20px; color: #ff6b6b;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 160px; top: 365px; width: 440px; height: 100px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; margin-bottom: 5px;">통증 지점 (Pain Points)</p>
+<p style="margin: 0; font-size: 15px; font-weight: 400; color: #d0d0d0; line-height: 1.5;">- 육안 의존으로 인한 감시 사각지대 발생<br/>- 단순 반복 순찰에 따른 인력 피로도 가중<br/>- 조류 출현 지점 파악이 '감'과 경험에 의존</p>
+</div>
+<!-- Needs -->
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 120px; top: 490px; width: 24px; height: 24px; z-index: 10;">
+<i class="fas fa-lightbulb" style="font-size: 20px; color: #f1c40f;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 160px; top: 485px; width: 440px; height: 80px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; margin-bottom: 5px;">요구사항 (Needs)</p>
+<p style="margin: 0; font-size: 15px; font-weight: 400; color: #d0d0d0; line-height: 1.5;">- <strong style="color: #fff;">실시간</strong> 정확한 위험 위치 파악 알림<br/>- <strong style="color: #fff;">데이터 기반</strong>의 효율적인 순찰 인력 배치</p>
+</div>
+<!-- Persona 2 Card Background -->
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 660px; top: 170px; width: 540px; height: 480px; background-color: rgba(255, 255, 255, 0.03); border: 1px solid rgba(74, 144, 226, 0.3); border-top: 4px solid #9b59b6; border-radius: 8px; z-index: 1;"></div>
+<!-- Persona 2 Header -->
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 700px; top: 200px; width: 50px; height: 50px; z-index: 10;">
+<i class="fas fa-laptop-house" style="font-size: 40px; color: #9b59b6;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 770px; top: 195px; width: 400px; height: 60px; z-index: 10;">
+<p style="margin: 0; font-size: 24px; font-weight: 700; color: #ffffff;">공항 관제 운영팀 (관리자)</p>
+<p style="margin: 0; font-size: 16px; font-weight: 400; color: #a0c2e8; margin-top: 5px;">공항 전체 안전 및 운영 관리 총괄</p>
+</div>
+<!-- Persona 2 Details -->
+<!-- Goals -->
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 700px; top: 290px; width: 24px; height: 24px; z-index: 10;">
+<i class="fas fa-bullseye" style="font-size: 20px; color: #2ecc71;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 740px; top: 285px; width: 440px; height: 60px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; margin-bottom: 5px;">목표 (Goals)</p>
+<p style="margin: 0; font-size: 15px; font-weight: 400; color: #d0d0d0;">장기적 조류 위험도 관리, 예산 및 인력 최적화</p>
+</div>
+<!-- Pain Points -->
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 700px; top: 370px; width: 24px; height: 24px; z-index: 10;">
+<i class="fas fa-bolt" style="font-size: 20px; color: #ff6b6b;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 740px; top: 365px; width: 440px; height: 100px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; margin-bottom: 5px;">통증 지점 (Pain Points)</p>
+<p style="margin: 0; font-size: 15px; font-weight: 400; color: #d0d0d0; line-height: 1.5;">- 분산된 센서 데이터가 방대하여 빠른 상황 판단 곤란<br/>- 현장(BAT팀)으로의 즉각적인 경보 전달 체계 미흡<br/>- 장기 분석을 위한 객관적 로깅 데이터 부족</p>
+</div>
+<!-- Needs -->
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 700px; top: 490px; width: 24px; height: 24px; z-index: 10;">
+<i class="fas fa-lightbulb" style="font-size: 20px; color: #f1c40f;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 740px; top: 485px; width: 440px; height: 80px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; margin-bottom: 5px;">요구사항 (Needs)</p>
+<p style="margin: 0; font-size: 15px; font-weight: 400; color: #d0d0d0; line-height: 1.5;">- 통합 관제 <strong style="color: #fff;">대시보드</strong> 및 즉시 알림(경보) 시스템<br/>- 장기적 출현 <strong style="color: #fff;">패턴 분석</strong>을 통한 예산/인력 운영 근거</p>
+</div>
+</div>
+</body>
+</html>

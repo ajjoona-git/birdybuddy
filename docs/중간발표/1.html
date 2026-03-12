@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>A206 허수아비 - 데이터 기반 조류 충돌 예방 시스템</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #f8f9fa;
+        }
+        .slide-container {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            overflow: hidden;
+            background-color: #0b1a30; /* Dark blue background for technical/aviation feel */
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Background decorative elements (Shapes) -->
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 0px; top: 0px; width: 1280px; height: 720px; background-color: #0b1a30; z-index: 1;"></div>
+<!-- Abstract network/data lines for tech feel -->
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 0px; top: 0px; width: 1280px; height: 720px; opacity: 0.1; z-index: 1;">
+<svg height="720" width="1280" xmlns="http://www.w3.org/2000/svg">
+<path d="M-100,600 Q300,400 600,600 T1400,500" fill="none" stroke="#ffffff" stroke-width="2"></path>
+<path d="M-100,500 Q400,700 800,400 T1400,600" fill="none" stroke="#4a90e2" stroke-width="4"></path>
+<path d="M-100,300 Q200,100 700,300 T1400,200" fill="none" stroke="#ffffff" stroke-width="1"></path>
+<circle cx="600" cy="600" fill="#4a90e2" r="5"></circle>
+<circle cx="800" cy="400" fill="#ffffff" r="8"></circle>
+<circle cx="700" cy="300" fill="#4a90e2" r="4"></circle>
+<circle cx="300" cy="460" fill="#ffffff" r="6"></circle>
+</svg>
+</div>
+<!-- Decorative Accent Box -->
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 100px; top: 150px; width: 100px; height: 8px; background-color: #4a90e2; z-index: 1;"></div>
+<!-- Main Title -->
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 100px; top: 180px; width: 1080px; height: 120px; z-index: 10;">
+<p style="margin: 0; font-size: 80px; font-weight: 900; color: #ffffff; letter-spacing: -2px; line-height: 1.1;">A206 | 허수아비</p>
+</div>
+<!-- Subtitle / Tagline -->
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 100px; top: 310px; width: 1080px; height: 60px; z-index: 10;">
+<p style="margin: 0; font-size: 36px; font-weight: 500; color: #a0c2e8; letter-spacing: -1px;">데이터 기반 조류 충돌(Bird-Strike) 예방 시스템</p>
+</div>
+<!-- Description text -->
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 100px; top: 390px; width: 1080px; height: 80px; z-index: 10;">
+<p style="margin: 0; font-size: 24px; font-weight: 300; color: #e0e0e0; line-height: 1.5; letter-spacing: -0.5px;">공항 활주로 주변 조류 탐지 및 충돌 예방을 위한 실시간 모니터링·분석 플랫폼<br/>레이더·CCTV·기상 데이터를 결합한 실시간 탐지 + 장기 패턴 분석</p>
+</div>
+<!-- Team Info Section Shape -->
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 100px; top: 520px; width: 1080px; height: 140px; background-color: rgba(255, 255, 255, 0.05); border-left: 4px solid #4a90e2; z-index: 1;"></div>
+<!-- Team Info Text -->
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 130px; top: 540px; width: 1020px; height: 100px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 700; color: #ffffff; margin-bottom: 10px;">프로젝트 팀</p>
+<p style="margin: 0; font-size: 16px; font-weight: 400; color: #b0c4de; line-height: 1.6;">
+<span style="color: #4a90e2; font-weight: bold;">FE</span> 혜원  |  
+                <span style="color: #4a90e2; font-weight: bold;">BE</span> 한결, 정현, 환승  |  
+                <span style="color: #4a90e2; font-weight: bold;">인프라</span> 준아  |  
+                <span style="color: #4a90e2; font-weight: bold;">데이터 수집/AI(YOLO)</span> 인규<br/>
+<span style="color: #4a90e2; font-weight: bold;">Spark/Kafka</span> 정현  |  
+                <span style="color: #4a90e2; font-weight: bold;">Hadoop</span> 환승
+            </p>
+</div>
+<!-- Top Right Decor (Date or Meta) -->
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 1080px; top: 50px; width: 150px; height: 30px; text-align: right; z-index: 10;">
+<p style="margin: 0; font-size: 16px; font-weight: 500; color: #a0c2e8; opacity: 0.8;">2026. 03. 11</p>
+</div>
+</div>
+</body>
+</html>
