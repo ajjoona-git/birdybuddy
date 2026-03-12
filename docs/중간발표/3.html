@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>허수아비 - 문제 정의</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet"/>
+<style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #0b1a30;
+        }
+        .slide-container {
+            position: relative;
+            width: 1280px;
+            height: 720px;
+            overflow: hidden;
+            background-color: #0b1a30;
+        }
+    </style>
+</head>
+<body>
+<div class="slide-container">
+<!-- Background Decor -->
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 0px; top: 0px; width: 1280px; height: 720px; background-color: #0b1a30; z-index: 1;"></div>
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 0px; top: 0px; width: 1280px; height: 200px; opacity: 0.05; z-index: 1;">
+<svg height="200" width="1280" xmlns="http://www.w3.org/2000/svg">
+<path d="M-100,50 Q400,150 800,50 T1400,100" fill="none" stroke="#ffffff" stroke-width="2"></path>
+<path d="M-100,100 Q400,200 800,100 T1400,150" fill="none" stroke="#4a90e2" stroke-width="4"></path>
+</svg>
+</div>
+<!-- Header -->
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 80px; top: 60px; width: 8px; height: 40px; background-color: #4a90e2; z-index: 1;"></div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 110px; top: 55px; width: 1000px; height: 60px; z-index: 10;">
+<p style="margin: 0; font-size: 36px; font-weight: 700; color: #ffffff; letter-spacing: -1px;">문제 정의: 기존 관리 체계의 한계</p>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 110px; top: 110px; width: 1000px; height: 30px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 400; color: #a0c2e8;">현재 공항 조류 대응 방식(인천공항 사례)과 그로 인해 발생하는 구조적 문제점</p>
+</div>
+<!-- Left Column: Current Operation -->
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 80px; top: 180px; width: 520px; height: 480px; background-color: rgba(74, 144, 226, 0.05); border: 1px solid rgba(74, 144, 226, 0.3); border-top: 4px solid #4a90e2; border-radius: 8px; z-index: 1;"></div>
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 110px; top: 215px; width: 36px; height: 36px; z-index: 10;">
+<i class="fas fa-binoculars" style="font-size: 28px; color: #4a90e2;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 160px; top: 210px; width: 400px; height: 40px; z-index: 10;">
+<p style="margin: 0; font-size: 24px; font-weight: 700; color: #ffffff;">현행 운영 방식</p>
+</div>
+<!-- Left List Items -->
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 110px; top: 295px; width: 24px; height: 24px; z-index: 10;">
+<i class="fas fa-users" style="font-size: 20px; color: #a0c2e8;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 150px; top: 290px; width: 420px; height: 80px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 500; color: #ffffff; margin-bottom: 5px;">인력 중심의 순찰 (BAT팀)</p>
+<p style="margin: 0; font-size: 15px; font-weight: 300; color: #d0d0d0; line-height: 1.4;">공항 내외부를 4개 구역으로 분할, 1개 조당 12명씩 배치되어 24시간 교대 근무하며 관리</p>
+</div>
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 110px; top: 385px; width: 24px; height: 24px; z-index: 10;">
+<i class="fas fa-eye" style="font-size: 20px; color: #a0c2e8;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 150px; top: 380px; width: 420px; height: 80px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 500; color: #ffffff; margin-bottom: 5px;">육안 기반 가시거리 관찰</p>
+<p style="margin: 0; font-size: 15px; font-weight: 300; color: #d0d0d0; line-height: 1.4;">관제탑과 실시간 통신을 유지하며 육안 및 쌍안경을 통해 활주로 주변 위험 조류 파악</p>
+</div>
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 110px; top: 475px; width: 24px; height: 24px; z-index: 10;">
+<i class="fas fa-volume-up" style="font-size: 20px; color: #a0c2e8;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 150px; top: 470px; width: 420px; height: 80px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 500; color: #ffffff; margin-bottom: 5px;">물리적 사후 퇴치</p>
+<p style="margin: 0; font-size: 15px; font-weight: 300; color: #d0d0d0; line-height: 1.4;">조류 발견 후 총기 위협사격 및 음파퇴치차량(국내 단 1대)을 동원하여 사후적으로 퇴치</p>
+</div>
+<!-- Center Arrow -->
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 620px; top: 400px; width: 40px; height: 40px; z-index: 10;">
+<i class="fas fa-arrow-right" style="font-size: 32px; color: #5a6b82;"></i>
+</div>
+<!-- Right Column: Limitations -->
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 680px; top: 180px; width: 520px; height: 480px; background-color: rgba(255, 107, 107, 0.05); border: 1px solid rgba(255, 107, 107, 0.3); border-top: 4px solid #ff6b6b; border-radius: 8px; z-index: 1;"></div>
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 710px; top: 215px; width: 36px; height: 36px; z-index: 10;">
+<i class="fas fa-exclamation-triangle" style="font-size: 28px; color: #ff6b6b;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 760px; top: 210px; width: 400px; height: 40px; z-index: 10;">
+<p style="margin: 0; font-size: 24px; font-weight: 700; color: #ffffff;">기존 체계의 한계</p>
+</div>
+<!-- Right List Items -->
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 710px; top: 295px; width: 24px; height: 24px; z-index: 10;">
+<i class="fas fa-times-circle" style="font-size: 20px; color: #ff6b6b;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 750px; top: 290px; width: 420px; height: 80px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 500; color: #ffffff; margin-bottom: 5px;">육안 한계 및 피로 누적</p>
+<p style="margin: 0; font-size: 15px; font-weight: 300; color: #d0d0d0; line-height: 1.4;">광활한 활주로에서 사각지대가 필연적으로 발생하며, 단순 반복 순찰로 인해 인력 피로도 가중</p>
+</div>
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 710px; top: 385px; width: 24px; height: 24px; z-index: 10;">
+<i class="fas fa-database" style="font-size: 20px; color: #ff6b6b;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 750px; top: 380px; width: 420px; height: 80px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 500; color: #ffffff; margin-bottom: 5px;">데이터 축적 및 분석 부재</p>
+<p style="margin: 0; font-size: 15px; font-weight: 300; color: #d0d0d0; line-height: 1.4;">출현 지점 파악이 작업자의 '경험'에 의존. 서식지 및 행동 패턴에 대한 객관적 데이터 확보 불가</p>
+</div>
+<div data-object="true" data-object-type="icon" style="position: absolute; left: 710px; top: 475px; width: 24px; height: 24px; z-index: 10;">
+<i class="fas fa-clock" style="font-size: 20px; color: #ff6b6b;"></i>
+</div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 750px; top: 470px; width: 420px; height: 80px; z-index: 10;">
+<p style="margin: 0; font-size: 18px; font-weight: 500; color: #ffffff; margin-bottom: 5px;">단기·국지적 사후 대응 한계</p>
+<p style="margin: 0; font-size: 15px; font-weight: 300; color: #d0d0d0; line-height: 1.4;">사고 예방을 위한 선제적 예측이 불가능하며, 장기적인 위험 관리나 자원 최적화 전략 수립 곤란</p>
+</div>
+<!-- Bottom Warning Label -->
+<div data-object="true" data-object-type="shape" style="position: absolute; left: 80px; top: 680px; width: 1120px; height: 40px; background-color: transparent; border-top: 1px dashed rgba(255, 255, 255, 0.2); z-index: 1;"></div>
+<div data-object="true" data-object-type="textbox" style="position: absolute; left: 80px; top: 690px; width: 1120px; height: 30px; z-index: 10; text-align: center;">
+<p style="margin: 0; font-size: 16px; font-weight: 500; color: #f39c12; text-align: center;">결론: 사후 육안 대응을 넘어선 "데이터 기반의 실시간 예측 및 통합 모니터링 시스템" 도입 시급</p>
+</div>
+</div>
+</body>
+</html>
