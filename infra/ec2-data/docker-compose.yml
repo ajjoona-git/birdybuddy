@@ -1,7 +1,7 @@
 # ============================================
 # EC2 Data Node - 데이터 인프라
 # (Kafka, HDFS(namenode & datanode), Spark(spark-master & spark-worker), 
-#  AI, mock-edge, media-proxy, data-pipeline)
+#  AI, mock-cctv, mock-radar, media-proxy, data-pipeline)
 # ============================================
 # 사용법:
 #   docker compose up -d
@@ -181,16 +181,26 @@ services:
         limits:
           memory: 2G
 
-  # ── Mock Edge (CCTV/Radar 시뮬레이터) ────────────────────────────
-  mock-edge:
-    image: ${REGISTRY_URL}/mock-edge:latest
-    container_name: birdybuddy-mock-edge
-    env_file: ../../mock-edge/.env
+  # ── Mock Edge (CCTV 시뮬레이터 - 영상 스트리밍) ───────────────────
+  mock-cctv:
+    image: ${REGISTRY_URL}/mock-cctv:latest
+    container_name: birdybuddy-mock-cctv
+    env_file: ../../mock-cctv/.env
+    depends_on:
+      media-proxy:
+        condition: service_started
+    networks:
+      - data-net
+    restart: always
+
+  # ── Mock Edge (Radar 시뮬레이터 - 좌표 데이터 전송) ─────────────────
+  mock-radar:
+    image: ${REGISTRY_URL}/mock-radar:latest
+    container_name: birdybuddy-mock-radar
+    env_file: ../../mock-radar/.env
     depends_on:
       kafka:
         condition: service_healthy
-      media-proxy:
-        condition: service_started
     networks:
       - data-net
     restart: always
