@@ -6,7 +6,7 @@ const Menu = () => {
   const inactiveClass = "text-gray-200";
 
   return (
-    <nav className="flex gap-6 p-4 border-b w-full">
+    <nav className="flex items-center gap-6 px-2 border-b w-full h-10">
       <NavLink 
         to="/" 
         className={({ isActive }) => isActive ? activeClass : inactiveClass}
