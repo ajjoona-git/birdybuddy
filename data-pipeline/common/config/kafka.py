@@ -1,0 +1,18 @@
+"""Kafka 설정"""
+
+import os
+from dataclasses import dataclass
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# TODO : Kafka 담당자의 추가 설정 필요. (예: 보안, 파티션, 레플리카 등)
+@dataclass(frozen=True)
+class KafkaConfig:
+    BOOTSTRAP_SERVERS: str = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9094")
+    RADAR_TOPIC: str = os.getenv("KAFKA_RADAR_TOPIC", "radar-events")
+    RADAR_TRANSFORMED_TOPIC: str = os.getenv("KAFKA_RADAR_TRANSFORMED_TOPIC", "radar-transformed")
+    VIDEO_TOPIC: str = os.getenv("KAFKA_VIDEO_TOPIC", "video-events")
+
+
+kafka_config = KafkaConfig()
