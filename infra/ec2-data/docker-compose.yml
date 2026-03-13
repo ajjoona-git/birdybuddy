@@ -121,6 +121,12 @@ services:
     networks:
       - data-net
     restart: always
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:9864 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 40s
 
   # ── Apache Spark (Official Image) ─────────────────────────────────
   spark-master:
@@ -214,6 +220,8 @@ services:
       kafka:
         condition: service_healthy
       namenode:
+        condition: service_healthy
+      datanode:
         condition: service_healthy
       spark-master:
         condition: service_started
