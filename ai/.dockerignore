@@ -1,0 +1,9 @@
+.env*
+__pycache__/
+*.pyc
+*.pyo
+*.pt
+*.pth
+*.onnx
+runs/
+.DS_Store
