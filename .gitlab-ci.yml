@@ -2,78 +2,192 @@ stages:
   - build
   - deploy
 
-# ===== Build =====
-# 경로 기반 필터링: 변경된 서비스만 빌드합니다.
-# 실제 docker build/push 명령은 각 서비스 Dockerfile 작성 시 주석 해제하세요.
+variables:
+  REGISTRY_URL: ajjoona/birdybuddy  # Docker Hub: {username}/{repo-prefix}
+  DEPLOY_DIR: ~/birdybuddy          # EC2에서 docker-compose를 배치할 경로
+
+# ── 공통: Docker 빌드 템플릿 ───────────────────────────────────────
+.build-template:
+  stage: build
+  image: docker:27
+  services:
+    - docker:27-dind
+  before_script:
+    - echo "$DOCKER_HUB_PASSWORD" | docker login -u "$DOCKER_HUB_USERNAME" --password-stdin
+  after_script:
+    - docker logout
+
+# ── 공통: EC2 App (#2) SSH 배포 템플릿 ────────────────────────────
+.deploy-app-template:
+  stage: deploy
+  image: alpine:3.20
+  before_script:
+    - apk add --no-cache openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - ssh-keyscan -H "$EC2_APP_HOST" >> ~/.ssh/known_hosts
+
+# ── 공통: EC2 Data (#1) SSH 배포 템플릿 ───────────────────────────
+.deploy-data-template:
+  stage: deploy
+  image: alpine:3.20
+  before_script:
+    - apk add --no-cache openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+    - ssh-keyscan -H "$EC2_DATA_HOST" >> ~/.ssh/known_hosts
+
+# =================================================================
+# BUILD
+# =================================================================
 
 build-frontend:
-  stage: build
+  extends: .build-template
   rules:
     - changes:
         - frontend/**/*
   script:
-    - echo "build frontend"
-    # - docker build -t $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA frontend/
-    # - docker push $CI_REGISTRY_IMAGE/frontend:$CI_COMMIT_SHORT_SHA
+    - docker build -t $REGISTRY_URL/frontend:latest ./frontend
+    - docker push $REGISTRY_URL/frontend:latest
 
 build-backend:
-  stage: build
+  extends: .build-template
   rules:
     - changes:
         - backend/**/*
   script:
-    - echo "build backend"
-    # - docker build -t $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA backend/
-    # - docker push $CI_REGISTRY_IMAGE/backend:$CI_COMMIT_SHORT_SHA
+    - docker build -t $REGISTRY_URL/backend:latest ./backend
+    - docker push $REGISTRY_URL/backend:latest
 
 build-ai:
-  stage: build
+  extends: .build-template
   rules:
     - changes:
         - ai/**/*
   script:
-    - echo "build ai"
-    # - docker build -t $CI_REGISTRY_IMAGE/ai:$CI_COMMIT_SHORT_SHA ai/
-    # - docker push $CI_REGISTRY_IMAGE/ai:$CI_COMMIT_SHORT_SHA
+    - docker build -t $REGISTRY_URL/ai:latest ./ai
+    - docker push $REGISTRY_URL/ai:latest
 
-build-mock-edge:
-  stage: build
+build-mock-cctv:
+  extends: .build-template
   rules:
     - changes:
-        - mock_edge/**/*
+        - mock-cctv/**/*
   script:
-    - echo "build mock_edge"
-    # - docker build -t $CI_REGISTRY_IMAGE/mock_edge:$CI_COMMIT_SHORT_SHA mock_edge/
-    # - docker push $CI_REGISTRY_IMAGE/mock_edge:$CI_COMMIT_SHORT_SHA
+    - docker build -t $REGISTRY_URL/mock-cctv:latest ./mock-cctv
+    - docker push $REGISTRY_URL/mock-cctv:latest
+
+build-mock-radar:
+  extends: .build-template
+  rules:
+    - changes:
+        - mock-radar/**/*
+  script:
+    - docker build -t $REGISTRY_URL/mock-radar:latest ./mock-radar
+    - docker push $REGISTRY_URL/mock-radar:latest
 
 build-data-pipeline:
-  stage: build
+  extends: .build-template
   rules:
     - changes:
-        - data_pipeline/**/*
+        - data-pipeline/**/*
   script:
-    - echo "build data_pipeline"
-    # - docker build -t $CI_REGISTRY_IMAGE/data_pipeline:$CI_COMMIT_SHORT_SHA data_pipeline/
-    # - docker push $CI_REGISTRY_IMAGE/data_pipeline:$CI_COMMIT_SHORT_SHA
+    - docker build -t $REGISTRY_URL/data-pipeline:latest ./data-pipeline
+    - docker push $REGISTRY_URL/data-pipeline:latest
 
-# ===== Deploy =====
-# dev 브랜치: 스테이징 배포 / main 브랜치: 프로덕션 배포
-# SSH 배포 스크립트는 infra/ 작성 완료 후 추가합니다.
+# =================================================================
+# DEPLOY  (dev → staging EC2, main → production EC2)
+# 빌드 잡이 스킵되면 배포 잡도 자동 스킵됨 (needs 연동)
+# =================================================================
 
-deploy-staging:
-  stage: deploy
+deploy-frontend:
+  extends: .deploy-app-template
+  needs: [build-frontend]
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev"'
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - frontend/**/*
   script:
-    - echo "deploy to staging"
-    # - ssh ubuntu@$EC2_DATA_HOST "cd ~/infra/ec2-data && docker compose pull && docker compose up -d"
-    # - ssh ubuntu@$EC2_APP_HOST  "cd ~/infra/ec2-app  && docker compose pull && docker compose up -d"
+    - ssh $EC2_USER@$EC2_APP_HOST "mkdir -p $DEPLOY_DIR/infra/ec2-app"
+    - scp infra/ec2-app/docker-compose.yml $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/infra/ec2-app/docker-compose.yml
+    - ssh $EC2_USER@$EC2_APP_HOST "
+        cd $DEPLOY_DIR/infra/ec2-app &&
+        REGISTRY_URL=$REGISTRY_URL docker compose pull frontend &&
+        docker compose up -d --no-deps frontend"
 
-deploy-production:
-  stage: deploy
+deploy-backend:
+  extends: .deploy-app-template
+  needs: [build-backend]
   rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - backend/**/*
   script:
-    - echo "deploy to production"
-    # - ssh ubuntu@$EC2_DATA_HOST "cd ~/infra/ec2-data && docker compose pull && docker compose up -d"
-    # - ssh ubuntu@$EC2_APP_HOST  "cd ~/infra/ec2-app  && docker compose pull && docker compose up -d"
+    - ssh $EC2_USER@$EC2_APP_HOST "mkdir -p $DEPLOY_DIR/infra/ec2-app"
+    - scp infra/ec2-app/docker-compose.yml $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/infra/ec2-app/docker-compose.yml
+    - ssh $EC2_USER@$EC2_APP_HOST "
+        cd $DEPLOY_DIR/infra/ec2-app &&
+        REGISTRY_URL=$REGISTRY_URL docker compose pull backend &&
+        docker compose up -d --no-deps backend"
+
+deploy-ai:
+  extends: .deploy-data-template
+  needs: [build-ai]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - ai/**/*
+  script:
+    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/infra/ec2-data"
+    - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
+    - ssh $EC2_USER@$EC2_DATA_HOST "
+        cd $DEPLOY_DIR/infra/ec2-data &&
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull ai &&
+        docker compose up -d --no-deps ai"
+
+deploy-mock-cctv:
+  extends: .deploy-data-template
+  needs: [build-mock-cctv]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - mock-cctv/**/*
+  script:
+    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/infra/ec2-data"
+    - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
+    - ssh $EC2_USER@$EC2_DATA_HOST "
+        cd $DEPLOY_DIR/infra/ec2-data &&
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull mock-cctv &&
+        docker compose up -d --no-deps mock-cctv"
+
+deploy-mock-radar:
+  extends: .deploy-data-template
+  needs: [build-mock-radar]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - mock-radar/**/*
+  script:
+    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/infra/ec2-data"
+    - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
+    - ssh $EC2_USER@$EC2_DATA_HOST "
+        cd $DEPLOY_DIR/infra/ec2-data &&
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull mock-radar &&
+        docker compose up -d --no-deps mock-radar"
+
+deploy-data-pipeline:
+  extends: .deploy-data-template
+  needs: [build-data-pipeline]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - data-pipeline/**/*
+  script:
+    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/infra/ec2-data"
+    - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
+    - ssh $EC2_USER@$EC2_DATA_HOST "
+        cd $DEPLOY_DIR/infra/ec2-data &&
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull data-pipeline &&
+        docker compose up -d --no-deps data-pipeline"
