@@ -84,11 +84,12 @@ CREATE TABLE IF NOT EXISTS cctv_detection (
 -- 레이더 히트맵 집계 (Spark Batch → PostgreSQL)
 CREATE TABLE IF NOT EXISTS long_term_radar_heatmap (
     id              SERIAL PRIMARY KEY,
+    period_type     VARCHAR(10) NOT NULL,  -- DAY / MONTH / YEAR (API 쿼리용)
     agg_start       TIMESTAMP NOT NULL,
     agg_end         TIMESTAMP NOT NULL,
-    altitude_filter INT,               -- 고도 필터 기준값(미터)
-    grid_x          INT NOT NULL,      -- 가로 grid index
-    grid_y          INT NOT NULL,      -- 세로 grid index
+    altitude_filter INT,               -- 고도 필터 기준값(미터): 1000 / 3000 / 5000
+    grid_x          INT NOT NULL,      -- 가로 grid index (0~99)
+    grid_y          INT NOT NULL,      -- 세로 grid index (0~99)
     center_lat      DECIMAL(10, 6),
     center_lon      DECIMAL(10, 6),
     min_lat         DECIMAL(10, 6),
@@ -97,6 +98,52 @@ CREATE TABLE IF NOT EXISTS long_term_radar_heatmap (
     max_lon         DECIMAL(10, 6),
     bird_count      INT DEFAULT 0,     -- 해당 셀 내 탐지 개체 수
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- 장기 추이 차트 (Spark Batch → PostgreSQL) : API 7-1(RADAR), 7-2(CCTV)
+CREATE TABLE IF NOT EXISTS line_chart_year (
+    id          SERIAL PRIMARY KEY,
+    year        INT NOT NULL,
+    bird_count  INT NOT NULL DEFAULT 0,
+    sensor_type VARCHAR(10) NOT NULL   -- RADAR / CCTV
+);
+
+CREATE TABLE IF NOT EXISTS line_chart_month (
+    id          SERIAL PRIMARY KEY,
+    year        INT NOT NULL,
+    month       INT NOT NULL,
+    bird_count  INT NOT NULL DEFAULT 0,
+    sensor_type VARCHAR(10) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS line_chart_day (
+    id          SERIAL PRIMARY KEY,
+    year        INT NOT NULL,
+    month       INT NOT NULL,
+    day         INT NOT NULL,
+    bird_count  INT NOT NULL DEFAULT 0,
+    sensor_type VARCHAR(10) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS line_chart_hour (
+    id          SERIAL PRIMARY KEY,
+    year        INT NOT NULL,
+    month       INT NOT NULL,
+    day         INT NOT NULL,
+    hour        INT NOT NULL,
+    bird_count  INT NOT NULL DEFAULT 0,
+    sensor_type VARCHAR(10) NOT NULL
+);
+
+-- CCTV 앵글 분석 (Spark Batch → PostgreSQL) : API 9
+CREATE TABLE IF NOT EXISTS angle_insight (
+    id           SERIAL PRIMARY KEY,
+    camera_id    INT REFERENCES camera(camera_id),
+    total_frames INT NOT NULL DEFAULT 0,  -- 수집된 총 프레임 수
+    bird_count   INT NOT NULL DEFAULT 0,  -- 감지된 총 조류 객체 수
+    offset_x     FLOAT,                   -- 앵글 중심 대비 x 오프셋 (%)
+    offset_y     FLOAT,                   -- 앵글 중심 대비 y 오프셋 (%)
+    created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 장기 리포트 (일별 이벤트 레벨별 집계)
@@ -160,6 +207,12 @@ CREATE TABLE IF NOT EXISTS video_daily_stats (
 CREATE INDEX IF NOT EXISTS idx_radar_hourly_date ON radar_hourly_stats(report_date);
 CREATE INDEX IF NOT EXISTS idx_radar_daily_date ON radar_daily_summary(report_date);
 CREATE INDEX IF NOT EXISTS idx_video_daily_date ON video_daily_stats(report_date);
-CREATE INDEX IF NOT EXISTS idx_heatmap_time ON long_term_radar_heatmap(agg_start, agg_end);
-CREATE INDEX IF NOT EXISTS idx_heatmap_grid ON long_term_radar_heatmap(grid_x, grid_y);
+CREATE INDEX IF NOT EXISTS idx_heatmap_time    ON long_term_radar_heatmap(agg_start, agg_end);
+CREATE INDEX IF NOT EXISTS idx_heatmap_grid    ON long_term_radar_heatmap(grid_x, grid_y);
+CREATE INDEX IF NOT EXISTS idx_heatmap_period  ON long_term_radar_heatmap(period_type, altitude_filter);
+CREATE INDEX IF NOT EXISTS idx_line_year       ON line_chart_year(sensor_type);
+CREATE INDEX IF NOT EXISTS idx_line_month      ON line_chart_month(sensor_type, year, month);
+CREATE INDEX IF NOT EXISTS idx_line_day        ON line_chart_day(sensor_type, year, month, day);
+CREATE INDEX IF NOT EXISTS idx_line_hour       ON line_chart_hour(sensor_type, year, month, day, hour);
+CREATE INDEX IF NOT EXISTS idx_angle_camera    ON angle_insight(camera_id);
 CREATE INDEX IF NOT EXISTS idx_longterm_report_date ON longterm_report(agg_date);
