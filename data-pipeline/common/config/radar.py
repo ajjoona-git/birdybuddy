@@ -1,9 +1,10 @@
 """레이더 센서 설정"""
 
 import os
-from dotenv import load_dotenv
 
-load_dotenv()
+from common.config.base import load_environment_once
+
+load_environment_once()
 
 
 # 레이더 센서 기준점 좌표

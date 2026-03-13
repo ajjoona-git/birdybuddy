@@ -4,6 +4,10 @@ import os
 from dataclasses import dataclass
 from functools import cached_property
 
+from common.config.base import load_environment_once
+
+load_environment_once()
+
 # TODO : PostgreSQL 담당자의 추가 설정 필요. (예: SSL, 커넥션 풀링 등)
 @dataclass(frozen=True)
 class PostgresConfig:
@@ -13,7 +17,8 @@ class PostgresConfig:
     USER: str = os.getenv("POSTGRES_USER", "postgres")
     PASSWORD: str = os.getenv("POSTGRES_PASSWORD", "")
 
-    def __post_init__(self):
+    def validate_required(self) -> None:
+        """PostgreSQL 연결이 필요한 실행 경로에서만 명시적으로 검증한다."""
         if not self.PASSWORD:
             raise ValueError("POSTGRES_PASSWORD 환경변수가 필요합니다.")
 

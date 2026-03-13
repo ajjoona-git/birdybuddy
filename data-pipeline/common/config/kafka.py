@@ -2,9 +2,10 @@
 
 import os
 from dataclasses import dataclass
-from dotenv import load_dotenv
 
-load_dotenv()
+from common.config.base import load_environment_once
+
+load_environment_once()
 
 # TODO : Kafka 담당자의 추가 설정 필요. (예: 보안, 파티션, 레플리카 등)
 @dataclass(frozen=True)
