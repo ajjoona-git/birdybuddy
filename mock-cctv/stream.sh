@@ -1,9 +1,9 @@
 #!/bin/bash
 
 # 환경 변수가 없을 경우를 대비한 기본값 설정
-PROXY_URL=${MEDIA_PROXY_URL:-"rtsp://media-proxy:8554"}
-PATH_ID=${AIRPORT_ID:-"1"}
-FPS=${CCTV_FPS:-10}
+PROXY_URL=${MEDIA_PROXY_URL}
+PATH_ID=${AIRPORT_ID}
+FPS=${CCTV_FPS}
 INPUT_FILE="cctv.mp4"
 
 TARGET_URL="${PROXY_URL}/${PATH_ID}"
