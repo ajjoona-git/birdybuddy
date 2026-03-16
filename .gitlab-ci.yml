@@ -76,7 +76,7 @@ lint-ai:
     - changes:
         - ai/**/*
   script:
-    - ruff check --select E999 ai/
+    - ruff check ai/ --select E9,F
 
 lint-mock-cctv:
   extends: .lint-python-template
@@ -84,7 +84,7 @@ lint-mock-cctv:
     - changes:
         - mock-cctv/**/*
   script:
-    - ruff check --select E999 mock-cctv/
+    - ruff check mock-cctv/ --select E9,F
 
 lint-mock-radar:
   extends: .lint-python-template
@@ -92,7 +92,7 @@ lint-mock-radar:
     - changes:
         - mock-radar/**/*
   script:
-    - ruff check --select E999 mock-radar/
+    - ruff check mock-radar/ --select E9,F
 
 lint-data-pipeline:
   extends: .lint-python-template
@@ -100,7 +100,7 @@ lint-data-pipeline:
     - changes:
         - data-pipeline/**/*
   script:
-    - ruff check --select E999 data-pipeline/
+    - ruff check data-pipeline/ --select E9,F
 
 # =================================================================
 # BUILD
