@@ -46,7 +46,7 @@ services:
 
   # ── Backend (Spring Boot) ─────────────────────────────────────────
   backend:
-    image: ${REGISTRY_URL}/backend:latest
+    image: ${REGISTRY_URL}:backend
     container_name: birdybuddy-backend
     restart: always
     env_file: ../../backend/.env
@@ -62,7 +62,7 @@ services:
 
   # ── Frontend (React / nginx) ──────────────────────────────────────
   frontend:
-    image: ${REGISTRY_URL}/frontend:latest
+    image: ${REGISTRY_URL}:frontend
     container_name: birdybuddy-frontend
     restart: always
     env_file: ../../frontend/.env

@@ -173,7 +173,7 @@ services:
 
   # ── AI Worker (YOLO / FastAPI) ────────────────────────────────────
   ai:
-    image: ${REGISTRY_URL}/ai:latest
+    image: ${REGISTRY_URL}:ai
     container_name: birdybuddy-ai
     env_file: ../../ai/.env
     depends_on:
@@ -189,7 +189,7 @@ services:
 
   # ── Mock Edge (CCTV 시뮬레이터 - 영상 스트리밍) ───────────────────
   mock-cctv:
-    image: ${REGISTRY_URL}/mock-cctv:latest
+    image: ${REGISTRY_URL}:mock-cctv
     container_name: birdybuddy-mock-cctv
     env_file: ../../mock-cctv/.env
     depends_on:
@@ -201,7 +201,7 @@ services:
 
   # ── Mock Edge (Radar 시뮬레이터 - 좌표 데이터 전송) ─────────────────
   mock-radar:
-    image: ${REGISTRY_URL}/mock-radar:latest
+    image: ${REGISTRY_URL}:mock-radar
     container_name: birdybuddy-mock-radar
     env_file: ../../mock-radar/.env
     depends_on:
@@ -213,7 +213,7 @@ services:
 
   # ── Data Pipeline (Spark batch jobs) ─────────────────────────────
   data-pipeline:
-    image: ${REGISTRY_URL}/data-pipeline:latest
+    image: ${REGISTRY_URL}:data-pipeline
     container_name: birdybuddy-data-pipeline
     env_file: ../../data-pipeline/.env
     depends_on:

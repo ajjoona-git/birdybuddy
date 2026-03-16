@@ -47,6 +47,12 @@ variables:
 lint-frontend:
   stage: lint
   image: node:22-alpine
+  cache:
+    key:
+      files:
+        - frontend/package-lock.json
+    paths:
+      - frontend/node_modules/
   rules:
     - changes:
         - frontend/**/*
@@ -113,8 +119,8 @@ build-frontend:
     - changes:
         - frontend/**/*
   script:
-    - docker build -t $REGISTRY_URL/frontend:latest ./frontend
-    - docker push $REGISTRY_URL/frontend:latest
+    - docker build -t $REGISTRY_URL:frontend ./frontend
+    - docker push $REGISTRY_URL:frontend
 
 build-backend:
   extends: .build-template
@@ -122,8 +128,8 @@ build-backend:
     - changes:
         - backend/**/*
   script:
-    - docker build -t $REGISTRY_URL/backend:latest ./backend
-    - docker push $REGISTRY_URL/backend:latest
+    - docker build -t $REGISTRY_URL:backend ./backend
+    - docker push $REGISTRY_URL:backend
 
 build-ai:
   extends: .build-template
@@ -132,8 +138,8 @@ build-ai:
     - changes:
         - ai/**/*
   script:
-    - docker build -t $REGISTRY_URL/ai:latest ./ai
-    - docker push $REGISTRY_URL/ai:latest
+    - docker build -t $REGISTRY_URL:ai ./ai
+    - docker push $REGISTRY_URL:ai
 
 build-mock-cctv:
   extends: .build-template
@@ -142,8 +148,8 @@ build-mock-cctv:
     - changes:
         - mock-cctv/**/*
   script:
-    - docker build -t $REGISTRY_URL/mock-cctv:latest ./mock-cctv
-    - docker push $REGISTRY_URL/mock-cctv:latest
+    - docker build -t $REGISTRY_URL:mock-cctv ./mock-cctv
+    - docker push $REGISTRY_URL:mock-cctv
 
 build-mock-radar:
   extends: .build-template
@@ -152,8 +158,8 @@ build-mock-radar:
     - changes:
         - mock-radar/**/*
   script:
-    - docker build -t $REGISTRY_URL/mock-radar:latest ./mock-radar
-    - docker push $REGISTRY_URL/mock-radar:latest
+    - docker build -t $REGISTRY_URL:mock-radar ./mock-radar
+    - docker push $REGISTRY_URL:mock-radar
 
 build-data-pipeline:
   extends: .build-template
@@ -162,8 +168,8 @@ build-data-pipeline:
     - changes:
         - data-pipeline/**/*
   script:
-    - docker build -t $REGISTRY_URL/data-pipeline:latest ./data-pipeline
-    - docker push $REGISTRY_URL/data-pipeline:latest
+    - docker build -t $REGISTRY_URL:data-pipeline ./data-pipeline
+    - docker push $REGISTRY_URL:data-pipeline
 
 # =================================================================
 # DEPLOY  (dev → staging EC2, main → production EC2)
