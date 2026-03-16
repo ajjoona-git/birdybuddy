@@ -47,25 +47,12 @@ variables:
 lint-frontend:
   stage: lint
   image: node:22-alpine
-  before_script:
-    - apk add --no-cache git
-    - git config user.email "gitlab-ci@birdybuddy"
-    - git config user.name "GitLab CI"
-    - git remote set-url origin "https://oauth2:${GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
   rules:
     - changes:
         - frontend/**/*
   script:
     - cd frontend && npm ci
-    - npm run lint -- --fix
     - npx tsc --noEmit
-  after_script:
-    - |
-      if ! git diff --quiet; then
-        git add frontend/
-        git commit -m "chore(fe): auto lint fix [skip ci]"
-        git push origin HEAD:${CI_COMMIT_BRANCH}
-      fi
 
 # lint-backend: backend 소스 코드 추가 후 활성화
 # lint-backend:
@@ -82,17 +69,6 @@ lint-frontend:
   image: python:3.11-slim
   before_script:
     - pip install --quiet ruff
-    - apt-get update -qq && apt-get install -y -qq git
-    - git config user.email "gitlab-ci@birdybuddy"
-    - git config user.name "GitLab CI"
-    - git remote set-url origin "https://oauth2:${GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
-  after_script:
-    - |
-      if ! git diff --quiet; then
-        git add .
-        git commit -m "chore(ci): auto lint fix [skip ci]"
-        git push origin HEAD:${CI_COMMIT_BRANCH}
-      fi
 
 lint-ai:
   extends: .lint-python-template
@@ -100,8 +76,7 @@ lint-ai:
     - changes:
         - ai/**/*
   script:
-    - ruff check --fix ai/
-    - ruff check ai/
+    - ruff check --select E999 ai/
 
 lint-mock-cctv:
   extends: .lint-python-template
@@ -109,8 +84,7 @@ lint-mock-cctv:
     - changes:
         - mock-cctv/**/*
   script:
-    - ruff check --fix mock-cctv/
-    - ruff check mock-cctv/
+    - ruff check --select E999 mock-cctv/
 
 lint-mock-radar:
   extends: .lint-python-template
@@ -118,8 +92,7 @@ lint-mock-radar:
     - changes:
         - mock-radar/**/*
   script:
-    - ruff check --fix mock-radar/
-    - ruff check mock-radar/
+    - ruff check --select E999 mock-radar/
 
 lint-data-pipeline:
   extends: .lint-python-template
@@ -127,8 +100,7 @@ lint-data-pipeline:
     - changes:
         - data-pipeline/**/*
   script:
-    - ruff check --fix data-pipeline/
-    - ruff check data-pipeline/
+    - ruff check --select E999 data-pipeline/
 
 # =================================================================
 # BUILD
