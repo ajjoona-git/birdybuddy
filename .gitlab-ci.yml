@@ -131,25 +131,27 @@ build-backend:
     - docker build -t $REGISTRY_URL:backend ./backend
     - docker push $REGISTRY_URL:backend
 
-build-ai:
-  extends: .build-template
-  needs: [lint-ai]
-  rules:
-    - changes:
-        - ai/**/*
-  script:
-    - docker build -t $REGISTRY_URL:ai ./ai
-    - docker push $REGISTRY_URL:ai
+# build-ai: 소스 코드 추가 후 활성화
+# build-ai:
+#   extends: .build-template
+#   needs: [lint-ai]
+#   rules:
+#     - changes:
+#         - ai/**/*
+#   script:
+#     - docker build -t $REGISTRY_URL:ai ./ai
+#     - docker push $REGISTRY_URL:ai
 
-build-mock-cctv:
-  extends: .build-template
-  needs: [lint-mock-cctv]
-  rules:
-    - changes:
-        - mock-cctv/**/*
-  script:
-    - docker build -t $REGISTRY_URL:mock-cctv ./mock-cctv
-    - docker push $REGISTRY_URL:mock-cctv
+# build-mock-cctv: 소스 코드 추가 후 활성화
+# build-mock-cctv:
+#   extends: .build-template
+#   needs: [lint-mock-cctv]
+#   rules:
+#     - changes:
+#         - mock-cctv/**/*
+#   script:
+#     - docker build -t $REGISTRY_URL:mock-cctv ./mock-cctv
+#     - docker push $REGISTRY_URL:mock-cctv
 
 build-mock-radar:
   extends: .build-template
@@ -206,35 +208,8 @@ deploy-backend:
         REGISTRY_URL=$REGISTRY_URL docker compose pull backend &&
         docker compose up -d --no-deps backend"
 
-deploy-ai:
-  extends: .deploy-data-template
-  needs: [build-ai]
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - ai/**/*
-  script:
-    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/infra/ec2-data"
-    - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
-    - ssh $EC2_USER@$EC2_DATA_HOST "
-        cd $DEPLOY_DIR/infra/ec2-data &&
-        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull ai &&
-        docker compose up -d --no-deps ai"
-
-deploy-mock-cctv:
-  extends: .deploy-data-template
-  needs: [build-mock-cctv]
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - mock-cctv/**/*
-  script:
-    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/infra/ec2-data"
-    - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
-    - ssh $EC2_USER@$EC2_DATA_HOST "
-        cd $DEPLOY_DIR/infra/ec2-data &&
-        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull mock-cctv &&
-        docker compose up -d --no-deps mock-cctv"
+# deploy-ai: 소스 코드 추가 후 활성화
+# deploy-mock-cctv: 소스 코드 추가 후 활성화
 
 deploy-mock-radar:
   extends: .deploy-data-template
