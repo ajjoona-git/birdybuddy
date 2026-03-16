@@ -122,14 +122,15 @@ build-frontend:
     - docker build -t $REGISTRY_URL:frontend ./frontend
     - docker push $REGISTRY_URL:frontend
 
-build-backend:
-  extends: .build-template
-  rules:
-    - changes:
-        - backend/**/*
-  script:
-    - docker build -t $REGISTRY_URL:backend ./backend
-    - docker push $REGISTRY_URL:backend
+# build-backend: 소스 코드 추가 후 활성화
+# build-backend:
+#   extends: .build-template
+#   rules:
+#     - changes:
+#         - backend/**/*
+#   script:
+#     - docker build -t $REGISTRY_URL:backend ./backend
+#     - docker push $REGISTRY_URL:backend
 
 # build-ai: 소스 코드 추가 후 활성화
 # build-ai:
@@ -193,20 +194,7 @@ deploy-frontend:
         REGISTRY_URL=$REGISTRY_URL docker compose pull frontend &&
         docker compose up -d --no-deps frontend"
 
-deploy-backend:
-  extends: .deploy-app-template
-  needs: [build-backend]
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - backend/**/*
-  script:
-    - ssh $EC2_USER@$EC2_APP_HOST "mkdir -p $DEPLOY_DIR/infra/ec2-app"
-    - scp infra/ec2-app/docker-compose.yml $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/infra/ec2-app/docker-compose.yml
-    - ssh $EC2_USER@$EC2_APP_HOST "
-        cd $DEPLOY_DIR/infra/ec2-app &&
-        REGISTRY_URL=$REGISTRY_URL docker compose pull backend &&
-        docker compose up -d --no-deps backend"
+# deploy-backend: 소스 코드 추가 후 활성화
 
 # deploy-ai: 소스 코드 추가 후 활성화
 # deploy-mock-cctv: 소스 코드 추가 후 활성화
