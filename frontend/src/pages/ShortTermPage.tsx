@@ -1,4 +1,5 @@
 import { CctvStatus } from "../components/features/shortTerm/CctvStatus";
+import { RadarStatus } from "../components/features/shortTerm/RadarStatus";
 
 const ShortTermPage = () => {
   return (
@@ -6,8 +7,8 @@ const ShortTermPage = () => {
       <div className="flex-1 p-2 bg-cyan-200">
         <CctvStatus />
       </div>
-      <div className="flex-1 bg-cyan-200">
-        레이더
+      <div className="flex-1 p-2 bg-cyan-200">
+        <RadarStatus />
       </div>
     </div>
     
