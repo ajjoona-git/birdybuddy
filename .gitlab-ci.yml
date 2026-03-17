@@ -112,16 +112,15 @@ lint-data-pipeline:
 # BUILD
 # =================================================================
 
-# build-frontend: frontend 빌드 오류 수정 후 활성화
-# build-frontend:
-#   extends: .build-template
-#   needs: [lint-frontend]
-#   rules:
-#     - changes:
-#         - frontend/**/*
-#   script:
-#     - docker build -t $REGISTRY_URL:frontend ./frontend
-#     - docker push $REGISTRY_URL:frontend
+build-frontend:
+  extends: .build-template
+  needs: [lint-frontend]
+  rules:
+    - changes:
+        - frontend/**/*
+  script:
+    - docker build -t $REGISTRY_URL:frontend ./frontend
+    - docker push $REGISTRY_URL:frontend
 
 # build-backend: 소스 코드 추가 후 활성화
 # build-backend:
@@ -180,7 +179,20 @@ build-data-pipeline:
 # 빌드 잡이 스킵되면 배포 잡도 자동 스킵됨 (needs 연동)
 # =================================================================
 
-# deploy-frontend: frontend 빌드 오류 수정 후 활성화
+deploy-frontend:
+  extends: .deploy-app-template
+  needs: [build-frontend]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - frontend/**/*
+  script:
+    - ssh $EC2_USER@$EC2_APP_HOST "mkdir -p $DEPLOY_DIR/infra/ec2-app"
+    - scp infra/ec2-app/docker-compose.yml $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/infra/ec2-app/docker-compose.yml
+    - ssh $EC2_USER@$EC2_APP_HOST "
+        cd $DEPLOY_DIR/infra/ec2-app &&
+        REGISTRY_URL=$REGISTRY_URL docker compose pull frontend &&
+        docker compose up -d --no-deps frontend"
 
 # deploy-backend: 소스 코드 추가 후 활성화
 
