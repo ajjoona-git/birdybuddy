@@ -1,5 +1,3 @@
 export const CctvStatusLocation = () => {
-  return (
-
-  )
-}
+  return <div></div>;
+};
