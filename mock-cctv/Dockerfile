@@ -20,4 +20,4 @@ RUN chmod +x /app/stream.sh
 COPY cctv.mp4 .
 
 # 컨테이너 실행 시 스크립트 실행
-CMD ["/bin/bash", "./stream.sh"]
+CMD ["/bin/bash", "-c", "sed -i 's/\\r//' /app/stream.sh && /bin/bash /app/stream.sh"]
