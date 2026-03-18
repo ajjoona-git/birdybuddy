@@ -193,7 +193,8 @@ deploy-mock-cctv:
       changes:
         - mock-cctv/**/*
   script:
-    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/infra/ec2-data"
+    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/mock-cctv $DEPLOY_DIR/infra/ec2-data"
+    - scp "$ENV_MOCK_CCTV" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-cctv/.env
     - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
     - ssh $EC2_USER@$EC2_DATA_HOST "
         cd $DEPLOY_DIR/infra/ec2-data &&
@@ -208,7 +209,8 @@ deploy-mock-radar:
       changes:
         - mock-radar/**/*
   script:
-    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/infra/ec2-data"
+    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/mock-radar $DEPLOY_DIR/infra/ec2-data"
+    - scp "$ENV_MOCK_RADAR" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-radar/.env
     - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
     - ssh $EC2_USER@$EC2_DATA_HOST "
         cd $DEPLOY_DIR/infra/ec2-data &&
@@ -223,9 +225,34 @@ deploy-data-pipeline:
       changes:
         - data-pipeline/**/*
   script:
-    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/infra/ec2-data"
+    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/data-pipeline $DEPLOY_DIR/infra/ec2-data"
+    - scp "$ENV_DATA_PIPELINE" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/data-pipeline/.env
     - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
     - ssh $EC2_USER@$EC2_DATA_HOST "
         cd $DEPLOY_DIR/infra/ec2-data &&
         REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull data-pipeline &&
         docker compose up -d --no-deps data-pipeline"
+
+# =================================================================
+# SETUP  EC2 초기 세팅 또는 .env 일괄 갱신 시 수동 실행
+# =================================================================
+
+setup-env-data:
+  extends: .deploy-data-template
+  when: manual
+  script:
+    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/{mock-radar,mock-cctv,ai,data-pipeline,infra/ec2-data}"
+    - scp "$ENV_MOCK_RADAR"    $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-radar/.env
+    - scp "$ENV_MOCK_CCTV"     $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-cctv/.env
+    - scp "$ENV_AI"            $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/ai/.env
+    - scp "$ENV_DATA_PIPELINE" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/data-pipeline/.env
+    - scp "$ENV_EC2_DATA"      $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/.env
+
+setup-env-app:
+  extends: .deploy-app-template
+  when: manual
+  script:
+    - ssh $EC2_USER@$EC2_APP_HOST "mkdir -p $DEPLOY_DIR/{backend,frontend,infra/ec2-app}"
+    - scp "$ENV_BACKEND"  $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/backend/.env
+    - scp "$ENV_FRONTEND" $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/frontend/.env
+    - scp "$ENV_EC2_APP"  $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/infra/ec2-app/.env
