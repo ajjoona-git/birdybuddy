@@ -1,0 +1,56 @@
+package com.birdybuddy.sse;
+
+import com.birdybuddy.domain.cctv.entity.CctvFrameIngest;
+import com.birdybuddy.kafka.dto.VideoEventMessage;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Service;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+
+@Slf4j
+@Service
+public class SseService {
+
+    private static final long TIMEOUT = 30 * 60 * 1000L; // 30분
+
+    private final Map<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
+    private final AtomicLong idGenerator = new AtomicLong();
+
+    public SseEmitter subscribe() {
+        Long id = idGenerator.incrementAndGet();
+        SseEmitter emitter = new SseEmitter(TIMEOUT);
+
+        emitter.onCompletion(() -> emitters.remove(id));
+        emitter.onTimeout(() -> emitters.remove(id));
+        emitter.onError(e -> emitters.remove(id));
+
+        emitters.put(id, emitter);
+        log.debug("SSE 구독 등록: id={}, 현재 구독자={}", id, emitters.size());
+        return emitter;
+    }
+
+    public void pushCctvAlert(CctvFrameIngest ingest, List<VideoEventMessage.Detection> detections) {
+        // TODO: 응답 DTO로 변환 후 push
+        send("cctv-alert", ingest);
+    }
+
+    public void pushRadarUpdate(Object data) {
+        send("radar-update", data);
+    }
+
+    private void send(String eventName, Object data) {
+        emitters.forEach((id, emitter) -> {
+            try {
+                emitter.send(SseEmitter.event().name(eventName).data(data));
+            } catch (IOException e) {
+                emitter.completeWithError(e);
+                emitters.remove(id);
+            }
+        });
+    }
+}

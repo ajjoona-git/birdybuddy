@@ -1,20 +1,16 @@
-# ── Stage 1: Build ─────────────────────────────────────────────────
-FROM eclipse-temurin:21-jdk-alpine AS builder
-WORKDIR /app
+FROM gradle:8.12-jdk21 AS builder
+WORKDIR /home/gradle/project
 
-COPY gradlew ./
-COPY gradle ./gradle
-COPY build.gradle settings.gradle ./
-RUN ./gradlew dependencies --no-daemon || true
+COPY --chown=gradle:gradle gradle/ gradle/
+COPY --chown=gradle:gradle gradlew settings.gradle.kts build.gradle.kts ./
+COPY --chown=gradle:gradle src/ src/
 
-COPY src ./src
-RUN ./gradlew bootJar --no-daemon
+RUN gradle bootJar --no-daemon
 
-# ── Stage 2: Run ───────────────────────────────────────────────────
-FROM eclipse-temurin:21-jre-alpine
-WORKDIR /app
+FROM eclipse-temurin:21-jre
+WORKDIR /opt/birdybuddy
 
-COPY --from=builder /app/build/libs/*.jar app.jar
+COPY --from=builder /home/gradle/project/build/libs/*.jar /opt/birdybuddy/app.jar
 
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-jar", "/opt/birdybuddy/app.jar"]

@@ -27,6 +27,8 @@ frontend/*.local
 # Backend (Spring Boot / Gradle)
 # =============================================================================
 backend/.gradle/
+backend/.gradle-user-home/
+backend/bin/
 backend/build/
 backend/out/
 backend/*.log
@@ -105,10 +107,7 @@ out/
 .idea_modules/
 
 # VSCode (keep shared settings, ignore personal)
-.vscode/*
-!.vscode/settings.json
-!.vscode/extensions.json
-!.vscode/launch.json
+.vscode/
 
 # =============================================================================
 # Logs & Temp
