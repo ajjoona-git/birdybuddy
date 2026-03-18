@@ -1,5 +1,5 @@
 import { useRadarCanvas } from '../../../hooks/useRadarCanvas';
-import { useBirdStore } from '../../../store/useBirdStore';
+import { useBirdStore } from '../../../store/radarStore';
 import { useEffect } from 'react';
 
 const dummyBirds = [
