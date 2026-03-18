@@ -12,9 +12,10 @@ import type { Cctv } from '../../../types/cctv';
 
 interface CctvIconProps {
   cctv: Cctv;
+  onClick: () => void;
 }
 
-export const CctvStatusPanelIcon = ({ cctv }: CctvIconProps) => {
+export const CctvStatusPanelIcon = ({ cctv, onClick }: CctvIconProps) => {
   const { cctvId, mapX, mapY, headingDeg, fovDeg, ingestCount, totalCount } =
     cctv;
 
@@ -36,13 +37,16 @@ export const CctvStatusPanelIcon = ({ cctv }: CctvIconProps) => {
       className="absolute"
     >
       {/* CCTV 아이콘 */}
-      <div className="absolute -translate-x-1/2 -translate-y-1/2 size-5 bg-red-500 rounded-full flex justify-center items-center text-white text-xs font-bold">
+      <div
+        onClick={onClick}
+        className="absolute flex size-5 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-red-500 text-xs font-bold text-white"
+      >
         {cctvId}
       </div>
       {/* CCTV 탐지 영역 */}
       <div
         style={fovStyle}
-        className="absolute size-35 rounded-full pointer-events-none"
+        className="pointer-events-none absolute size-35 rounded-full"
       />
     </div>
   );
