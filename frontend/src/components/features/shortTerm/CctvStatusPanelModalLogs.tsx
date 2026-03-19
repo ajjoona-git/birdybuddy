@@ -1,0 +1,25 @@
+import type { CctvLogResponse } from "../../../types/cctv"
+import { CctvStatusPanelModalLogsImage } from "./CctvStatusPanelModalLogsImage";
+
+// 카드와 통합하는 방안 고려해 볼 것
+interface CctvStatusPanelModalLogsProps {
+    log: CctvLogResponse;
+}
+export const CctvStatusPanelModalLogs = ({ log }: CctvStatusPanelModalLogsProps) => {
+    return (
+        <div className="flex w-full flex-col gap-2 bg-amber-300 p-2">
+            <div className="w-full aspect-video bg-indigo-700">
+                <CctvStatusPanelModalLogsImage
+                    s3Path={log.s3Path}
+                    detections={log.detections}
+                    frameWidth={log.frameWidth}
+                    frameHeight={log.frameHeight}
+                />
+            </div>
+            <div className="flex flex-col gap-1">
+                cctv-{log.cameraId} | {log.ingestId} | {log.ingestedAt}
+            </div>
+            {/* 새로고침 버튼도 고려해봄직 하다 */}
+        </div>
+    )
+}
