@@ -1,12 +1,53 @@
-import type { CctvLogResponse } from "./cctv";
+import type { Cctv, CctvLogResponse } from "./cctv";
 import type { RadarBirdData } from "./radar";
 
+
+export const dummyCctvList: Cctv[] = [
+  {
+    cctvId: 1,
+    mapX: 0.22,
+    mapY: 0.6,
+    headingDeg: 330,
+    fovDeg: 90,
+    ingestCount: 5,
+    totalCount: 45,
+  },
+  {
+    cctvId: 2,
+    mapX: 0.51,
+    mapY: 0.25,
+    headingDeg: 300,
+    fovDeg: 90,
+    ingestCount: 12,
+    totalCount: 45,
+  },
+  {
+    cctvId: 3,
+    mapX: 0.55,
+    mapY: 0.39,
+    headingDeg: 160,
+    fovDeg: 90,
+    ingestCount: 8,
+    totalCount: 45,
+  },
+  {
+    cctvId: 4,
+    mapX: 0.35,
+    mapY: 0.63,
+    headingDeg: 140,
+    fovDeg: 90,
+    ingestCount: 15,
+    totalCount: 45,
+  },
+];
+
+
 export const dummyBirds: RadarBirdData[] = [
-    { birdId: 1, x: -0.5, y: 0.5, z: 100 }, // 1사분면
-    { birdId: 2, x: -0.3, y: 0.7, z: 5000 }, // 2사분면
-    { birdId: 3, x: 0.4, y: -0.4, z: 202 }, // 3사분면
-    { birdId: 4, x: 0.2, y: -0.8, z: 1547 }, // 4사분면
-    { birdId: 5, x: 0, y: 0, z: 2984 }, // 중심 근처
+    { birdId: 1, x: -0.5, y: 0.5, z: 100 }, 
+    { birdId: 2, x: -0.3, y: 0.7, z: 5000 }, 
+    { birdId: 3, x: 0.4, y: -0.4, z: 202 }, 
+    { birdId: 4, x: 0.2, y: -0.8, z: 1547 }, 
+    { birdId: 5, x: 0, y: 0, z: 2984 }, 
     { birdId: 6, x: 0.8, y: 0.3, z: 1526 },
     { birdId: 7, x: 0.6, y: -0.2, z: 1338 },
     { birdId: 8, x: -0.7, y: 0.4, z: 786 },
