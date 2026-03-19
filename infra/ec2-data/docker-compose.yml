@@ -57,12 +57,12 @@ services:
           memory: 2G
 
   # ── Kafka UI (웹 기반 모니터링) ───────────────────────────────────
-  # http://localhost:8989
+  # http://localhost:9090
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
     container_name: birdybuddy-kafka-ui
     ports:
-      - "8989:8080"
+      - "9090:8080"
     environment:
       - KAFKA_CLUSTERS_0_NAME=birdstrike
       - KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS=kafka:9092
