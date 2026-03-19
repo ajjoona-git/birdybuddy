@@ -129,6 +129,7 @@ build-frontend:
   rules:
     - changes:
         - frontend/**/*
+        - .gitlab-ci.yml
   script:
     - docker build -t $REGISTRY_URL:frontend ./frontend
     - docker push $REGISTRY_URL:frontend
@@ -198,8 +199,6 @@ deploy-frontend:
   needs: [build-frontend]
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - frontend/**/*
   script:
     - ssh $EC2_USER@$EC2_APP_HOST "mkdir -p $DEPLOY_DIR/frontend $DEPLOY_DIR/infra/ec2-app"
     - scp "$ENV_FRONTEND" $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/frontend/.env
@@ -214,8 +213,6 @@ deploy-backend:
   needs: [build-backend]
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - backend/**/*
   script:
     - ssh $EC2_USER@$EC2_APP_HOST "mkdir -p $DEPLOY_DIR/backend $DEPLOY_DIR/infra/ec2-app"
     - scp "$ENV_BACKEND" $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/backend/.env
@@ -230,8 +227,6 @@ deploy-ai:
   needs: [build-ai]
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - ai/**/*
   script:
     - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/ai $DEPLOY_DIR/infra/ec2-data"
     - scp "$ENV_AI" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/ai/.env
@@ -246,8 +241,6 @@ deploy-mock-cctv:
   needs: [build-mock-cctv]
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - mock-cctv/**/*
   script:
     - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/mock-cctv $DEPLOY_DIR/infra/ec2-data"
     - scp "$ENV_MOCK_CCTV" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-cctv/.env
@@ -262,8 +255,6 @@ deploy-mock-radar:
   needs: [build-mock-radar]
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - mock-radar/**/*
   script:
     - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/mock-radar $DEPLOY_DIR/infra/ec2-data"
     - scp "$ENV_MOCK_RADAR" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-radar/.env
@@ -278,8 +269,6 @@ deploy-data-pipeline:
   needs: [build-data-pipeline]
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - data-pipeline/**/*
   script:
     - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/data-pipeline $DEPLOY_DIR/infra/ec2-data"
     - scp "$ENV_DATA_PIPELINE" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/data-pipeline/.env
