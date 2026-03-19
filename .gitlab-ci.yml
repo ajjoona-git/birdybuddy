@@ -193,7 +193,7 @@ deploy-backend:
     - ssh $EC2_USER@$EC2_APP_HOST "
         cd $DEPLOY_DIR/infra/ec2-app &&
         REGISTRY_URL=$REGISTRY_URL docker compose pull backend &&
-        docker compose up -d --no-deps backend"
+        REGISTRY_URL=$REGISTRY_URL docker compose up -d --no-deps backend"
 
 deploy-ai:
   extends: .deploy-data-template
@@ -209,7 +209,7 @@ deploy-ai:
     - ssh $EC2_USER@$EC2_DATA_HOST "
         cd $DEPLOY_DIR/infra/ec2-data &&
         REGISTRY_URL=$REGISTRY_URL docker compose pull ai &&
-        docker compose up -d --no-deps ai"
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose up -d --no-deps ai"
 
 deploy-mock-cctv:
   extends: .deploy-data-template
@@ -225,7 +225,7 @@ deploy-mock-cctv:
     - ssh $EC2_USER@$EC2_DATA_HOST "
         cd $DEPLOY_DIR/infra/ec2-data &&
         REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull mock-cctv &&
-        docker compose up -d --no-deps mock-cctv"
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose up -d --no-deps mock-cctv"
 
 deploy-mock-radar:
   extends: .deploy-data-template
@@ -241,7 +241,7 @@ deploy-mock-radar:
     - ssh $EC2_USER@$EC2_DATA_HOST "
         cd $DEPLOY_DIR/infra/ec2-data &&
         REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull mock-radar &&
-        docker compose up -d --no-deps mock-radar"
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose up -d --no-deps mock-radar"
 
 deploy-data-pipeline:
   extends: .deploy-data-template
@@ -257,7 +257,7 @@ deploy-data-pipeline:
     - ssh $EC2_USER@$EC2_DATA_HOST "
         cd $DEPLOY_DIR/infra/ec2-data &&
         REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull data-pipeline &&
-        docker compose up -d --no-deps data-pipeline"
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose up -d --no-deps data-pipeline"
 
 # =================================================================
 # SETUP  EC2 초기 세팅 또는 .env 일괄 갱신 시 수동 실행
