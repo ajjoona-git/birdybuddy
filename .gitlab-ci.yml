@@ -62,6 +62,7 @@ lint-frontend:
   rules:
     - changes:
         - frontend/**/*
+        - .gitlab-ci.yml
   script:
     - cd frontend && npm ci
     - npx tsc --noEmit
@@ -72,6 +73,7 @@ lint-backend:
   rules:
     - changes:
         - backend/**/*
+        - .gitlab-ci.yml
   script:
     - cd backend && chmod +x gradlew && ./gradlew compileJava --no-daemon
 
@@ -86,6 +88,7 @@ lint-ai:
   rules:
     - changes:
         - ai/**/*
+        - .gitlab-ci.yml
   script:
     - ruff check ai/ --select E9,F
 
@@ -94,6 +97,7 @@ lint-mock-cctv:
   rules:
     - changes:
         - mock-cctv/**/*
+        - .gitlab-ci.yml
   script:
     - ruff check mock-cctv/ --select E9,F
 
@@ -102,6 +106,7 @@ lint-mock-radar:
   rules:
     - changes:
         - mock-radar/**/*
+        - .gitlab-ci.yml
   script:
     - ruff check mock-radar/ --select E9,F
 
@@ -110,6 +115,7 @@ lint-data-pipeline:
   rules:
     - changes:
         - data-pipeline/**/*
+        - .gitlab-ci.yml
   script:
     - ruff check data-pipeline/ --select E9,F
 
@@ -133,6 +139,7 @@ build-backend:
   rules:
     - changes:
         - backend/**/*
+        - .gitlab-ci.yml
   script:
     - docker build -t $REGISTRY_URL:backend ./backend
     - docker push $REGISTRY_URL:backend
@@ -143,6 +150,7 @@ build-ai:
   rules:
     - changes:
         - ai/**/*
+        - .gitlab-ci.yml
   script:
     - docker build -t $REGISTRY_URL:ai ./ai
     - docker push $REGISTRY_URL:ai
@@ -153,6 +161,7 @@ build-mock-cctv:
   rules:
     - changes:
         - mock-cctv/**/*
+        - .gitlab-ci.yml
   script:
     - docker build -t $REGISTRY_URL:mock-cctv ./mock-cctv
     - docker push $REGISTRY_URL:mock-cctv
@@ -163,6 +172,7 @@ build-mock-radar:
   rules:
     - changes:
         - mock-radar/**/*
+        - .gitlab-ci.yml
   script:
     - docker build -t $REGISTRY_URL:mock-radar ./mock-radar
     - docker push $REGISTRY_URL:mock-radar
@@ -173,6 +183,7 @@ build-data-pipeline:
   rules:
     - changes:
         - data-pipeline/**/*
+        - .gitlab-ci.yml
   script:
     - docker build -t $REGISTRY_URL:data-pipeline ./data-pipeline
     - docker push $REGISTRY_URL:data-pipeline
