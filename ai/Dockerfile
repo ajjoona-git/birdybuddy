@@ -1,15 +1,24 @@
 FROM python:3.11-slim
-WORKDIR /app
 
-# 시스템 의존성 (OpenCV 등)
+# 시스템 의존성 (OpenCV, ffmpeg용)
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    libgl1 libglib2.0-0 \
+    libglib2.0-0 \
+    libgl1 \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt ./
+ENV TZ=Asia/Seoul
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
+WORKDIR /app
+
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY . .
+# 소스 코드
+COPY main.py detector.py handler.py ./
 
-EXPOSE 8000
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# TFLite 모델 이미지에 포함
+RUN mkdir -p weights
+COPY weights/best.tflite weights/
+
+CMD ["python", "main.py"]
