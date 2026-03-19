@@ -9,7 +9,7 @@ import numpy as np
 
 # ── [TODO] Jira: AI 추론 단계에서 주석 해제 ──────────────────
 from detector import Detector
-from handler import handle_detection
+# from handler import handle_detection
 # ─────────────────────────────────────────────────────────────
 
 logging.basicConfig(
