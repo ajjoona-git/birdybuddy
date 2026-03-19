@@ -8,8 +8,8 @@ import cv2
 import numpy as np
 
 # ── [TODO] Jira: AI 추론 단계에서 주석 해제 ──────────────────
-# from detector import Detector
-# from handler import handle_detection
+from detector import Detector
+from handler import handle_detection
 # ─────────────────────────────────────────────────────────────
 
 logging.basicConfig(
@@ -20,11 +20,10 @@ logger = logging.getLogger(__name__)
 
 MEDIA_PROXY_URL = os.environ["MEDIA_PROXY_URL"]
 CAM_ID = int(os.environ["CAM_ID"])
-# ── [TODO] Jira: AI 추론 단계에서 주석 해제 ──────────────────
-# MODEL_PATH = os.environ.get("MODEL_PATH", "weights/best.tflite")
-# ─────────────────────────────────────────────────────────────
+MODEL_PATH = os.environ.get("MODEL_PATH", "weights/best.tflite")
 TARGET_FPS = 1
 FRAME_INTERVAL = 1.0 / TARGET_FPS
+CAPTURE_DIR = "/app/captures"
 
 
 class LatestFrameReader:
@@ -82,8 +81,8 @@ async def main():
     logger.info(f"RTSP 연결 시도: {rtsp_url}")
 
     # ── [TODO] Jira: AI 추론 단계에서 주석 해제 ──────────────
-    # detector = Detector(MODEL_PATH)
-    # logger.info("TFLite 모델 로드 완료")
+    detector = Detector(MODEL_PATH)
+    logger.info("TFLite 모델 로드 완료")
     # ─────────────────────────────────────────────────────────
 
     reader = LatestFrameReader(rtsp_url)
@@ -115,15 +114,15 @@ async def main():
             logger.info(f"프레임 수신 OK | 해상도: {w}x{h} | CAM_ID: {CAM_ID}")
 
             # ── [TODO] Jira: AI 추론 단계에서 주석 해제 ──────
-            # detections = detector.detect(frame)
-            # if detections:
-            #     logger.info(f"객체 탐지: {len(detections)}개")
-            #     # ── [TODO] Jira: 추론 결과 발행 단계에서 주석 해제
-            #     # task = asyncio.create_task(
-            #     #     handle_detection(CAM_ID, frame, detections)
-            #     # )
-            #     # pending_tasks.add(task)
-            #     # task.add_done_callback(pending_tasks.discard)
+            detections = detector.detect(frame)
+            if detections:
+                logger.info(f"객체 탐지: {len(detections)}개 | {detections}")
+                # ── [TODO] Jira: 추론 결과 발행 단계에서 주석 해제
+                # task = asyncio.create_task(
+                #     handle_detection(CAM_ID, frame, detections)
+                # )
+                # pending_tasks.add(task)
+                # task.add_done_callback(pending_tasks.discard)
             # ─────────────────────────────────────────────────
 
     except asyncio.CancelledError:
