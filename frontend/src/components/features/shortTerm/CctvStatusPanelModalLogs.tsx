@@ -7,17 +7,19 @@ interface CctvStatusPanelModalLogsProps {
 }
 export const CctvStatusPanelModalLogs = ({ log }: CctvStatusPanelModalLogsProps) => {
     return (
-        <div className="flex w-full flex-col gap-2 bg-amber-300 p-2">
-            <div className="w-full aspect-video bg-indigo-700">
-                <CctvStatusPanelModalLogsImage
-                    s3Path={log.s3Path}
-                    detections={log.detections}
-                    frameWidth={log.frameWidth}
-                    frameHeight={log.frameHeight}
-                />
-            </div>
-            <div className="flex flex-col gap-1">
-                cctv-{log.cameraId} | {log.ingestId} | {log.ingestedAt}
+        <div className="flex w-full flex-col gap-2 p-2">
+            <div className="bg-gray-600 border border-border-secondary ">
+                <div className="w-full aspect-video">
+                    <CctvStatusPanelModalLogsImage
+                        s3Path={log.s3Path}
+                        detections={log.detections}
+                        frameWidth={log.frameWidth}
+                        frameHeight={log.frameHeight}
+                        />
+                </div>
+                <div className="flex flex-col gap-1">
+                    cctv-{log.cameraId} | {log.ingestId} | {log.ingestedAt}
+                </div>
             </div>
             {/* 새로고침 버튼도 고려해봄직 하다 */}
         </div>
