@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
-import { useBirdStore } from '../store/useBirdStore';
+import { useBirdStore } from '../store/radarStore';
 import type { RadarBirdResponse } from '../types/radar';
+import type { CctvLogResponse } from '../types/cctv';
 
 export function useSSE(endpoint: string) {
   const setBirds = useBirdStore((state) => state.setBirds);
@@ -8,10 +9,15 @@ export function useSSE(endpoint: string) {
   useEffect(() => {
     const eventSource = new EventSource(endpoint);
 
-    // ✅ named event 수신
     eventSource.addEventListener('radar-update', (event) => {
       const data: RadarBirdResponse = JSON.parse(event.data);
       setBirds(data.birds);
+    });
+
+    eventSource.addEventListener('cctv-alert', (event) => {
+      const data: CctvLogResponse = JSON.parse(event.data);
+      console.log('cctv-alert 수신:', data);
+      // setCctvAlert(data);
     });
 
     eventSource.onerror = (error) => {
