@@ -60,15 +60,14 @@ lint-frontend:
     - cd frontend && npm ci
     - npx tsc --noEmit
 
-# lint-backend: backend 소스 코드 추가 후 활성화
-# lint-backend:
-#   stage: lint
-#   image: eclipse-temurin:21-jdk-alpine
-#   rules:
-#     - changes:
-#         - backend/**/*
-#   script:
-#     - cd backend && ./gradlew compileJava --no-daemon
+lint-backend:
+  stage: lint
+  image: eclipse-temurin:21-jdk-alpine
+  rules:
+    - changes:
+        - backend/**/*
+  script:
+    - cd backend && ./gradlew compileJava --no-daemon
 
 .lint-python-template:
   stage: lint
@@ -123,26 +122,25 @@ lint-data-pipeline:
 #     - docker build -t $REGISTRY_URL:frontend ./frontend
 #     - docker push $REGISTRY_URL:frontend
 
-# build-backend: 소스 코드 추가 후 활성화
-# build-backend:
-#   extends: .build-template
-#   rules:
-#     - changes:
-#         - backend/**/*
-#   script:
-#     - docker build -t $REGISTRY_URL:backend ./backend
-#     - docker push $REGISTRY_URL:backend
+build-backend:
+  extends: .build-template
+  needs: [lint-backend]
+  rules:
+    - changes:
+        - backend/**/*
+  script:
+    - docker build -t $REGISTRY_URL:backend ./backend
+    - docker push $REGISTRY_URL:backend
 
-# build-ai: 소스 코드 추가 후 활성화
-# build-ai:
-#   extends: .build-template
-#   needs: [lint-ai]
-#   rules:
-#     - changes:
-#         - ai/**/*
-#   script:
-#     - docker build -t $REGISTRY_URL:ai ./ai
-#     - docker push $REGISTRY_URL:ai
+build-ai:
+  extends: .build-template
+  needs: [lint-ai]
+  rules:
+    - changes:
+        - ai/**/*
+  script:
+    - docker build -t $REGISTRY_URL:ai ./ai
+    - docker push $REGISTRY_URL:ai
 
 build-mock-cctv:
   extends: .build-template
@@ -181,9 +179,37 @@ build-data-pipeline:
 
 # deploy-frontend: frontend 빌드 오류 수정 후 활성화
 
-# deploy-backend: 소스 코드 추가 후 활성화
+deploy-backend:
+  extends: .deploy-app-template
+  needs: [build-backend]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - backend/**/*
+  script:
+    - ssh $EC2_USER@$EC2_APP_HOST "mkdir -p $DEPLOY_DIR/backend $DEPLOY_DIR/infra/ec2-app"
+    - scp "$ENV_BACKEND" $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/backend/.env
+    - scp infra/ec2-app/docker-compose.yml $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/infra/ec2-app/docker-compose.yml
+    - ssh $EC2_USER@$EC2_APP_HOST "
+        cd $DEPLOY_DIR/infra/ec2-app &&
+        REGISTRY_URL=$REGISTRY_URL docker compose pull backend &&
+        docker compose up -d --no-deps backend"
 
-# deploy-ai: 소스 코드 추가 후 활성화
+deploy-ai:
+  extends: .deploy-data-template
+  needs: [build-ai]
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - ai/**/*
+  script:
+    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/ai $DEPLOY_DIR/infra/ec2-data"
+    - scp "$ENV_AI" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/ai/.env
+    - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
+    - ssh $EC2_USER@$EC2_DATA_HOST "
+        cd $DEPLOY_DIR/infra/ec2-data &&
+        REGISTRY_URL=$REGISTRY_URL docker compose pull ai &&
+        docker compose up -d --no-deps ai"
 
 deploy-mock-cctv:
   extends: .deploy-data-template
