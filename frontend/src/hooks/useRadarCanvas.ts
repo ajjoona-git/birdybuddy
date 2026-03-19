@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { RadarBirdData } from '../types/radar';
+import { getAltitudeColor } from '../utils/radarAltitude';
 
 export function useRadarCanvas(birds: RadarBirdData[]) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -18,14 +19,14 @@ export function useRadarCanvas(birds: RadarBirdData[]) {
       const { width, height } = canvas;
       const centerX = width / 2;
       const centerY = height / 2;
-      const radius = Math.min(centerX, centerY) * 0.9;
+      const radius = Math.min(centerX, centerY) * 1;
 
       // 1. 화면 초기화
       ctx.clearRect(0, 0, width, height);
 
       // 2. 레이더 배경 동심원
-      ctx.strokeStyle = '#00ff00';
-      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#84CC16';
+      ctx.lineWidth = 2;
       for (let i = 1; i <= 4; i++) {
         ctx.beginPath();
         ctx.arc(centerX, centerY, (radius / 4) * i, 0, Math.PI * 2);
@@ -33,15 +34,15 @@ export function useRadarCanvas(birds: RadarBirdData[]) {
       }
 
       // 3-1. 레이더 회전 효과
-      angleRef.current = (angleRef.current + 0.02) % (Math.PI * 2);
+      angleRef.current = (angleRef.current + 0.03) % (Math.PI * 2);
       const gradient = ctx.createConicGradient(
         angleRef.current,
         centerX,
         centerY,
       );
       gradient.addColorStop(0, 'rgba(0, 255, 0, 0)');
-      gradient.addColorStop(0.9, 'rgba(0, 255, 0, 0)');
-      gradient.addColorStop(1, 'rgba(0, 255, 0, 0.5)');
+      gradient.addColorStop(0.85, 'rgba(0, 255, 0, 0)');
+      gradient.addColorStop(1, 'rgba(0, 255, 0, 0.9)');
 
       ctx.fillStyle = gradient;
       ctx.beginPath();
@@ -50,7 +51,7 @@ export function useRadarCanvas(birds: RadarBirdData[]) {
         centerX,
         centerY,
         radius,
-        angleRef.current - 0.5,
+        angleRef.current - 1.5,
         angleRef.current,
         false,
       );
@@ -69,15 +70,16 @@ export function useRadarCanvas(birds: RadarBirdData[]) {
 
       // 4. 조류 데이터 그리기 (점)
       birdsRef.current.forEach((bird) => {
-        // -1~1 범위를 캔버스 좌표로 변환
+        // -1~1변환 & 고도별 색 적용
         const posX = centerX + bird.x * radius;
         const posY = centerY + bird.y * radius;
+        const color = getAltitudeColor(bird.z);
 
         ctx.beginPath();
-        ctx.arc(posX, posY, 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#ff0000'; // 탐지된 조류는 빨간색
+        ctx.arc(posX, posY, 6, 0, Math.PI * 2);
+        ctx.fillStyle = color;
         ctx.shadowBlur = 10;
-        ctx.shadowColor = '#ff0000';
+        ctx.shadowColor = color;
         ctx.fill();
         ctx.shadowBlur = 0; // 다른 그리기에 영향 주지 않도록 초기화
       });

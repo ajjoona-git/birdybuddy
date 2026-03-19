@@ -18,14 +18,13 @@ export const RadarStatusPanel = () => {
   }, [setBirds]);
 
   return (
-    <div className="p-2 h-full w-full bg-stone-400">
-      <div className="relative h-full w-full flex justify-center items-center aspect-5/4 bg-[url(/maps/radarMap.png)] bg-cover">
+    <div className="p-2 h-full w-full bg-bg-tertiary rounded-xl">
+      <div className="relative h-full w-full flex justify-center items-center aspect-5/4 bg-[url(/maps/radarMap.png)] bg-cover rounded-lg">
         <canvas
-          className="h-[80%] aspect-square absolute"
+          className="h-[80%] aspect-square absolute border-2 border-lime-500 rounded-full bg-lime-400/20"
           ref={canvasRef}
           width={800}
           height={800}
-          style={{ border: '2px solid #333', borderRadius: '50%' }}
         />
       </div>
     </div>
