@@ -67,7 +67,7 @@ lint-backend:
     - changes:
         - backend/**/*
   script:
-    - cd backend && ./gradlew compileJava --no-daemon
+    - cd backend && chmod +x gradlew && ./gradlew compileJava --no-daemon
 
 .lint-python-template:
   stage: lint
