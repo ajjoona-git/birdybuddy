@@ -17,28 +17,28 @@ public class CctvController {
             @RequestParam Integer cctvId,
             @RequestParam(defaultValue = "20") int limit
     ) {
-        // TODO
-        return ApiResponse.ok(null);
+        return ApiResponse.ok(cctvService.getLogs(cctvId, limit));
     }
 
     // GET /api/cctv/short/map
     @GetMapping("/api/cctv/short/map")
     public ApiResponse<?> getMap() {
-        // TODO
-        return ApiResponse.ok(null);
+        return ApiResponse.ok(cctvService.getMap());
     }
 
     // GET /api/cctv/long/trends?period={YEAR|MONTH|DAY|HOUR}
     @GetMapping("/api/cctv/long/trends")
     public ApiResponse<?> getTrends(@RequestParam String period) {
-        // TODO
-        return ApiResponse.ok(null);
+        try {
+            return ApiResponse.ok(cctvService.getTrends(period));
+        } catch (IllegalArgumentException e) {
+            return ApiResponse.error(e.getMessage());
+        }
     }
 
     // GET /api/cctv/long/angle
     @GetMapping("/api/cctv/long/angle")
     public ApiResponse<?> getAngle() {
-        // TODO
-        return ApiResponse.ok(null);
+        return ApiResponse.ok(cctvService.getAngle());
     }
 }

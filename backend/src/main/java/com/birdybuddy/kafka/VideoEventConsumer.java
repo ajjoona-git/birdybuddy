@@ -12,8 +12,12 @@ import org.springframework.kafka.annotation.KafkaListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 
 @Slf4j
@@ -29,15 +33,23 @@ public class VideoEventConsumer {
 
     @Transactional
     @KafkaListener(
-            topics = "video-events",
+            topics = "${app.kafka.detection-topic}",
             containerFactory = "videoEventListenerContainerFactory"
     )
     public void consume(VideoEventMessage message) {
-        log.debug("Kafka 수신: cam_id={}, timestamp={}", message.getCamId(), message.getTimestamp());
+        if (!isValid(message)) {
+            log.warn("Skip invalid CCTV event: camId={}, timestamp={}",
+                    message == null ? null : message.getCamId(),
+                    message == null ? null : message.getTimestamp());
+            return;
+        }
 
         CctvFrameIngest ingest = saveIngest(message);
-        saveDetections(message, ingest);
-        sseService.pushCctvAlert(ingest, message.getDetections());
+        List<CctvDetection> detections = saveDetections(message, ingest);
+        sseService.pushCctvAlert(ingest, detections);
+
+        log.info("Saved CCTV event: ingestId={}, cameraId={}, detections={}",
+                ingest.getIngestId(), ingest.getCameraId(), detections.size());
     }
 
     private CctvFrameIngest saveIngest(VideoEventMessage message) {
@@ -52,28 +64,66 @@ public class VideoEventConsumer {
         return ingestRepository.save(ingest);
     }
 
-    private void saveDetections(VideoEventMessage message, CctvFrameIngest ingest) {
-        if (message.getDetections() == null) return;
+    private List<CctvDetection> saveDetections(VideoEventMessage message, CctvFrameIngest ingest) {
+        if (message.getDetections() == null) {
+            return List.of();
+        }
 
         List<CctvDetection> detections = message.getDetections().stream()
-                .map(d -> CctvDetection.builder()
+                .filter(this::isValidDetection)
+                .map(detection -> CctvDetection.builder()
                         .ingestId(ingest.getIngestId())
                         .objectClass("bird")
-                        .bboxX(toPixel(d.getXCenter() - d.getWidth()  / 2))
-                        .bboxY(toPixel(d.getYCenter() - d.getHeight() / 2))
-                        .bboxW(toPixel(d.getWidth()))
-                        .bboxH(toPixel(d.getHeight()))
+                        .bboxX(toPixel(detection.getXCenter() - detection.getWidth() / 2))
+                        .bboxY(toPixel(detection.getYCenter() - detection.getHeight() / 2))
+                        .bboxW(toPixel(detection.getWidth()))
+                        .bboxH(toPixel(detection.getHeight()))
                         .build())
                 .toList();
 
-        detectionRepository.saveAll(detections);
+        if (detections.isEmpty()) {
+            return List.of();
+        }
+
+        return detectionRepository.saveAll(detections);
     }
 
     private LocalDateTime parseTimestamp(String timestamp) {
-        return LocalDateTime.parse(timestamp, DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        try {
+            return LocalDateTime.parse(timestamp, DateTimeFormatter.ISO_LOCAL_DATE_TIME);
+        } catch (DateTimeParseException ignored) {
+        }
+
+        try {
+            return OffsetDateTime.parse(timestamp, DateTimeFormatter.ISO_OFFSET_DATE_TIME).toLocalDateTime();
+        } catch (DateTimeParseException ignored) {
+        }
+
+        try {
+            return Instant.parse(timestamp).atZone(ZoneId.systemDefault()).toLocalDateTime();
+        } catch (DateTimeParseException ignored) {
+        }
+
+        throw new IllegalArgumentException("Unsupported timestamp format: " + timestamp);
     }
 
     private int toPixel(double normalized) {
-        return (int) (normalized * FRAME_SIZE);
+        int pixel = (int) Math.round(normalized * FRAME_SIZE);
+        return Math.max(0, Math.min(FRAME_SIZE, pixel));
+    }
+
+    private boolean isValid(VideoEventMessage message) {
+        return message != null
+                && message.getCamId() != null
+                && message.getTimestamp() != null
+                && !message.getTimestamp().isBlank();
+    }
+
+    private boolean isValidDetection(VideoEventMessage.Detection detection) {
+        return detection != null
+                && detection.getXCenter() != null
+                && detection.getYCenter() != null
+                && detection.getWidth() != null
+                && detection.getHeight() != null;
     }
 }
