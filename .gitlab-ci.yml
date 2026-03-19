@@ -67,6 +67,7 @@ lint-backend:
     - changes:
         - backend/**/*
   script:
+    - unset JAVA_TOOL_OPTIONS GRADLE_OPTS
     - cd backend && chmod +x gradlew && ./gradlew compileJava --no-daemon
 
 .lint-python-template:
