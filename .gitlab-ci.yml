@@ -263,8 +263,7 @@ deploy-mock-radar:
     - <<: *deploy-branch-rule
       changes: *changes-mock-radar
   script:
-    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/mock-radar $DEPLOY_DIR/infra/ec2-data"
-    - scp "$ENV_MOCK_RADAR" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-radar/.env
+    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/infra/ec2-data"
     - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
     - ssh $EC2_USER@$EC2_DATA_HOST "
         cd $DEPLOY_DIR/infra/ec2-data &&
@@ -296,8 +295,7 @@ setup-env-data:
   extends: .deploy-data-template
   when: manual
   script:
-    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/{mock-radar,mock-cctv,ai,data-pipeline,infra/ec2-data}"
-    - scp "$ENV_MOCK_RADAR"    $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-radar/.env
+    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/{mock-cctv,ai,data-pipeline,infra/ec2-data}"
     - scp "$ENV_MOCK_CCTV"     $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-cctv/.env
     - scp "$ENV_AI"            $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/ai/.env
     - scp "$ENV_DATA_PIPELINE" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/data-pipeline/.env
