@@ -77,6 +77,15 @@ CREATE TABLE IF NOT EXISTS cctv_detection (
     bbox_h         INT
 );
 
+CREATE TABLE IF NOT EXISTS cctv_short_agg (
+    camera_id      INT PRIMARY KEY REFERENCES camera(camera_id),
+    agg_start      TIMESTAMP NOT NULL,
+    agg_end        TIMESTAMP NOT NULL,
+    ingest_count   INT NOT NULL DEFAULT 0,
+    total_count    INT NOT NULL DEFAULT 0,
+    created_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
 -- ============================================
 -- 4. 장기(배치) 분석 테이블 - Spark Batch 적재 대상
 -- ============================================
@@ -216,3 +225,4 @@ CREATE INDEX IF NOT EXISTS idx_line_day        ON line_chart_day(sensor_type, ye
 CREATE INDEX IF NOT EXISTS idx_line_hour       ON line_chart_hour(sensor_type, year, month, day, hour);
 CREATE INDEX IF NOT EXISTS idx_angle_camera    ON angle_insight(camera_id);
 CREATE INDEX IF NOT EXISTS idx_longterm_report_date ON longterm_report(agg_date);
+CREATE INDEX IF NOT EXISTS idx_cctv_short_agg_end ON cctv_short_agg(agg_end);
