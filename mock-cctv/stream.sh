@@ -22,9 +22,10 @@ echo "========================================"
 # -c:v libx264: H.264 코덱 사용
 # -preset ultrafast: CPU 사용량 최소화
 # -tune zerolatency: 지연 시간 최소화
+# -an: 오디오 스트림 제거
 # -f rtsp: RTSP 프로토콜로 전송
 ffmpeg -re -stream_loop -1 -i "$INPUT_FILE" \
     -c:v libx264 -preset ultrafast -tune zerolatency \
-    -r "$FPS" -b:v 2000k \
-    -c:a aac -ar 44100 -ab 128k \
+    -r "$FPS" -b:v 1000k \
+    -an \
     -f rtsp -rtsp_transport tcp "$TARGET_URL"
