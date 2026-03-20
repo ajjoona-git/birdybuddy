@@ -11,9 +11,13 @@ load_environment_once()
 @dataclass(frozen=True)
 class KafkaConfig:
     BOOTSTRAP_SERVERS: str = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9094")
-    RADAR_TOPIC: str = os.getenv("KAFKA_RADAR_TOPIC", "radar-events")
-    RADAR_TRANSFORMED_TOPIC: str = os.getenv("KAFKA_RADAR_TRANSFORMED_TOPIC", "radar-transformed")
+    RADAR_TOPIC: str = os.getenv("KAFKA_RADAR_TOPIC", "radar.raw")
+    RADAR_TRANSFORMED_TOPIC: str = os.getenv("KAFKA_RADAR_TRANSFORMED_TOPIC", "radar.transformed")
     VIDEO_TOPIC: str = os.getenv("KAFKA_VIDEO_TOPIC", "video-events")
+
+    # Consumer Group IDs
+    GROUP_RADAR_RAW_ARCHIVER: str = "spark-radar-raw-archiver"
+    GROUP_RADAR_TRANSFORMER: str = "spark-radar-transformer"
 
 
 kafka_config = KafkaConfig()
