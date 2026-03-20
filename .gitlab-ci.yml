@@ -196,9 +196,14 @@ build-data-pipeline:
 
 deploy-frontend:
   extends: .deploy-app-template
-  needs: [build-frontend]
+  needs:
+    - job: build-frontend
+      optional: true
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - frontend/**/*
+        - .gitlab-ci.yml
   script:
     - ssh $EC2_USER@$EC2_APP_HOST "mkdir -p $DEPLOY_DIR/frontend $DEPLOY_DIR/infra/ec2-app"
     - scp "$ENV_FRONTEND" $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/frontend/.env
@@ -210,9 +215,14 @@ deploy-frontend:
 
 deploy-backend:
   extends: .deploy-app-template
-  needs: [build-backend]
+  needs:
+    - job: build-backend
+      optional: true
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - backend/**/*
+        - .gitlab-ci.yml
   script:
     - ssh $EC2_USER@$EC2_APP_HOST "mkdir -p $DEPLOY_DIR/backend $DEPLOY_DIR/infra/ec2-app"
     - scp "$ENV_BACKEND" $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/backend/.env
@@ -224,9 +234,14 @@ deploy-backend:
 
 deploy-ai:
   extends: .deploy-data-template
-  needs: [build-ai]
+  needs:
+    - job: build-ai
+      optional: true
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - ai/**/*
+        - .gitlab-ci.yml
   script:
     - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/ai $DEPLOY_DIR/infra/ec2-data"
     - scp "$ENV_AI" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/ai/.env
@@ -238,9 +253,14 @@ deploy-ai:
 
 deploy-mock-cctv:
   extends: .deploy-data-template
-  needs: [build-mock-cctv]
+  needs:
+    - job: build-mock-cctv
+      optional: true
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - mock-cctv/**/*
+        - .gitlab-ci.yml
   script:
     - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/mock-cctv $DEPLOY_DIR/infra/ec2-data"
     - scp "$ENV_MOCK_CCTV" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-cctv/.env
@@ -252,9 +272,14 @@ deploy-mock-cctv:
 
 deploy-mock-radar:
   extends: .deploy-data-template
-  needs: [build-mock-radar]
+  needs:
+    - job: build-mock-radar
+      optional: true
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - mock-radar/**/*
+        - .gitlab-ci.yml
   script:
     - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/mock-radar $DEPLOY_DIR/infra/ec2-data"
     - scp "$ENV_MOCK_RADAR" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-radar/.env
@@ -266,9 +291,14 @@ deploy-mock-radar:
 
 deploy-data-pipeline:
   extends: .deploy-data-template
-  needs: [build-data-pipeline]
+  needs:
+    - job: build-data-pipeline
+      optional: true
   rules:
     - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+      changes:
+        - data-pipeline/**/*
+        - .gitlab-ci.yml
   script:
     - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/data-pipeline $DEPLOY_DIR/infra/ec2-data"
     - scp "$ENV_DATA_PIPELINE" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/data-pipeline/.env
