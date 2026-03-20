@@ -33,6 +33,7 @@ _producer = Producer({"bootstrap.servers": _KAFKA_BOOTSTRAP_SERVERS})
 
 
 def _ensure_bucket():
+    """버킷이 없으면 생성한다. 최초 실행 시 한 번만 실질적으로 동작한다."""
     if not _minio_client.bucket_exists(_MINIO_BUCKET):
         _minio_client.make_bucket(_MINIO_BUCKET)
         logger.info(f"MinIO 버킷 생성: {_MINIO_BUCKET}")
@@ -52,6 +53,7 @@ def _build_s3_path(cam_id: int, ts: datetime) -> tuple[str, str]:
 
 
 def _encode_jpeg(frame: np.ndarray) -> bytes:
+    """원본 프레임을 JPEG bytes로 인코딩한다. MinIO 업로드 직전에 호출한다."""
     success, buf = cv2.imencode(".jpg", frame, [cv2.IMWRITE_JPEG_QUALITY, 90])
     if not success:
         raise RuntimeError("JPEG 인코딩 실패")
@@ -73,7 +75,9 @@ def _upload_to_minio(object_name: str, image_bytes: bytes) -> None:
 
 
 def _publish_to_kafka(payload: dict) -> None:
+    """payload를 JSON 직렬화하여 Kafka 토픽에 발행한다."""
     def _on_delivery(err, msg):
+        """발행 결과 콜백. 성공/실패 여부를 로그로 기록한다."""
         if err:
             logger.error(f"Kafka 발행 실패: {err}")
         else:
