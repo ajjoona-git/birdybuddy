@@ -16,3 +16,21 @@ export const getTimeDiff = (target: Date, current: Date): TimeDiff => {
     isPast: diffMs < 0,
   };
 };
+
+export const formatTime = (dateStr: string): string => {
+  return new Date(dateStr).toLocaleString('ko-KR', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+};
+
+export const formatTimeDiff = (diff: TimeDiff): string => {
+  if (diff.hours > 0) return `${diff.hours}시간 ${diff.minutes}분 전`;
+  if (diff.minutes > 0) return `${diff.minutes}분 ${diff.seconds}초 전`;
+  return `${diff.seconds}초 전`;
+};

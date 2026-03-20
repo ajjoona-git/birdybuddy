@@ -1,7 +1,7 @@
 // store/timeStore.ts
 import { create } from 'zustand';
 import { getStatusInfo } from '../api/commonService';
-import { getTimeDiff, type TimeDiff } from '../utils/timeUtils';
+import { formatTimeDiff, getTimeDiff } from '../utils/timeUtils';
 
 interface TimeStore {
   displayTime: Date | null;
@@ -14,7 +14,7 @@ interface TimeStore {
   } | null;
   fetchServerTime: () => Promise<void>;
   tick: () => void;
-  getDiffFromNow: (target: Date) => TimeDiff | null;
+  getDiffFromNow: (target: Date) => string | null;
 }
 
 export const useTimeStore = create<TimeStore>((set, get) => ({
@@ -49,6 +49,7 @@ export const useTimeStore = create<TimeStore>((set, get) => ({
   getDiffFromNow: (target: Date) => {
     const { displayTime } = get();
     if (!displayTime) return null;
-    return getTimeDiff(target, displayTime);
+    const diff = getTimeDiff(target, displayTime);
+    return formatTimeDiff(diff);
   },
 }));
