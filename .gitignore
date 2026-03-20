@@ -68,6 +68,7 @@ data_pipeline/checkpoints/
 # =============================================================================
 # Infra (Terraform / Docker)
 # =============================================================================
+
 infra/terraform/.terraform/
 infra/terraform/*.tfstate
 infra/terraform/*.tfstate.backup
