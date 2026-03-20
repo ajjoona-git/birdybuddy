@@ -1,7 +1,8 @@
 import type {
+  CctvGraphResponse,
   CctvLogResponse,
   CctvMapResponse,
-  CctvReportResponse,
+  CctvReport,
 } from '../types/cctv';
 import { axiosInstance } from './axiosInstance';
 
@@ -28,8 +29,8 @@ export const getCctvLogs = async (
 // 장기 페이지 - cctv 그래프
 export const getCctvTrends = async (
   period: string = 'DAY',
-): Promise<CctvReportResponse> => {
-  const resp = await axiosInstance.get<CctvReportResponse>(
+): Promise<CctvGraphResponse> => {
+  const resp = await axiosInstance.get<CctvGraphResponse>(
     '/api/cctv/long/trends',
     {
       params: { period },
@@ -39,8 +40,8 @@ export const getCctvTrends = async (
 };
 
 // 장기 페이지 - cctv보고서
-export const getCctvReport = async (): Promise<CctvReportResponse> => {
-  const resp = await axiosInstance.get<CctvReportResponse>(
+export const getCctvReport = async (): Promise<CctvReport[]> => {
+  const resp = await axiosInstance.get<CctvReport[]>(
     '/api/cctv/long/angle',
   );
   return resp.data;
