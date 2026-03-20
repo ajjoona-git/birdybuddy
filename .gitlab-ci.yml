@@ -13,6 +13,21 @@ variables:
   REGISTRY_URL: ajjoona/birdybuddy  # Docker Hub: {username}/{repo-prefix}
   DEPLOY_DIR: ~/birdybuddy          # EC2에서 docker-compose를 배치할 경로
 
+# =================================================================
+# 변경 감지 경로 앵커 (컴포넌트별 1회 정의 → lint/build/deploy 공유)
+# =================================================================
+.changes:
+  frontend:      &changes-frontend      [frontend/**/*,      .gitlab-ci.yml]
+  backend:       &changes-backend       [backend/**/*,       .gitlab-ci.yml]
+  ai:            &changes-ai            [ai/**/*,            .gitlab-ci.yml]
+  mock-cctv:     &changes-mock-cctv     [mock-cctv/**/*,     .gitlab-ci.yml]
+  mock-radar:    &changes-mock-radar    [mock-radar/**/*,    .gitlab-ci.yml]
+  data-pipeline: &changes-data-pipeline [data-pipeline/**/*,  .gitlab-ci.yml]
+
+# 배포 브랜치 조건 앵커
+.deploy-branch-rule: &deploy-branch-rule
+  if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+
 # ── 공통: Docker 빌드 템플릿 ───────────────────────────────────────
 .build-template:
   stage: build
@@ -60,9 +75,7 @@ lint-frontend:
     paths:
       - frontend/node_modules/
   rules:
-    - changes:
-        - frontend/**/*
-        - .gitlab-ci.yml
+    - changes: *changes-frontend
   script:
     - cd frontend && npm ci
     - npx tsc --noEmit
@@ -71,9 +84,7 @@ lint-backend:
   stage: lint
   image: eclipse-temurin:21-jdk-alpine
   rules:
-    - changes:
-        - backend/**/*
-        - .gitlab-ci.yml
+    - changes: *changes-backend
   script:
     - cd backend && chmod +x gradlew && ./gradlew compileJava --no-daemon
 
@@ -86,36 +97,28 @@ lint-backend:
 lint-ai:
   extends: .lint-python-template
   rules:
-    - changes:
-        - ai/**/*
-        - .gitlab-ci.yml
+    - changes: *changes-ai
   script:
     - ruff check ai/ --select E9,F
 
 lint-mock-cctv:
   extends: .lint-python-template
   rules:
-    - changes:
-        - mock-cctv/**/*
-        - .gitlab-ci.yml
+    - changes: *changes-mock-cctv
   script:
     - ruff check mock-cctv/ --select E9,F
 
 lint-mock-radar:
   extends: .lint-python-template
   rules:
-    - changes:
-        - mock-radar/**/*
-        - .gitlab-ci.yml
+    - changes: *changes-mock-radar
   script:
     - ruff check mock-radar/ --select E9,F
 
 lint-data-pipeline:
   extends: .lint-python-template
   rules:
-    - changes:
-        - data-pipeline/**/*
-        - .gitlab-ci.yml
+    - changes: *changes-data-pipeline
   script:
     - ruff check data-pipeline/ --select E9,F
 
@@ -127,9 +130,7 @@ build-frontend:
   extends: .build-template
   needs: [lint-frontend]
   rules:
-    - changes:
-        - frontend/**/*
-        - .gitlab-ci.yml
+    - changes: *changes-frontend
   script:
     - docker build -t $REGISTRY_URL:frontend ./frontend
     - docker push $REGISTRY_URL:frontend
@@ -138,9 +139,7 @@ build-backend:
   extends: .build-template
   needs: [lint-backend]
   rules:
-    - changes:
-        - backend/**/*
-        - .gitlab-ci.yml
+    - changes: *changes-backend
   script:
     - docker build -t $REGISTRY_URL:backend ./backend
     - docker push $REGISTRY_URL:backend
@@ -149,9 +148,7 @@ build-ai:
   extends: .build-template
   needs: [lint-ai]
   rules:
-    - changes:
-        - ai/**/*
-        - .gitlab-ci.yml
+    - changes: *changes-ai
   script:
     - docker build -t $REGISTRY_URL:ai ./ai
     - docker push $REGISTRY_URL:ai
@@ -160,9 +157,7 @@ build-mock-cctv:
   extends: .build-template
   needs: [lint-mock-cctv]
   rules:
-    - changes:
-        - mock-cctv/**/*
-        - .gitlab-ci.yml
+    - changes: *changes-mock-cctv
   script:
     - docker build -t $REGISTRY_URL:mock-cctv ./mock-cctv
     - docker push $REGISTRY_URL:mock-cctv
@@ -171,9 +166,7 @@ build-mock-radar:
   extends: .build-template
   needs: [lint-mock-radar]
   rules:
-    - changes:
-        - mock-radar/**/*
-        - .gitlab-ci.yml
+    - changes: *changes-mock-radar
   script:
     - docker build -t $REGISTRY_URL:mock-radar ./mock-radar
     - docker push $REGISTRY_URL:mock-radar
@@ -182,16 +175,14 @@ build-data-pipeline:
   extends: .build-template
   needs: [lint-data-pipeline]
   rules:
-    - changes:
-        - data-pipeline/**/*
-        - .gitlab-ci.yml
+    - changes: *changes-data-pipeline
   script:
     - docker build -t $REGISTRY_URL:data-pipeline ./data-pipeline
     - docker push $REGISTRY_URL:data-pipeline
 
 # =================================================================
 # DEPLOY  (dev → staging EC2, main → production EC2)
-# 빌드 잡이 스킵되면 배포 잡도 자동 스킵됨 (needs 연동)
+# 빌드 잡이 스킵되면 배포 잡도 자동 스킵됨 (needs:optional 연동)
 # =================================================================
 
 deploy-frontend:
@@ -200,10 +191,8 @@ deploy-frontend:
     - job: build-frontend
       optional: true
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - frontend/**/*
-        - .gitlab-ci.yml
+    - <<: *deploy-branch-rule
+      changes: *changes-frontend
   script:
     - ssh $EC2_USER@$EC2_APP_HOST "mkdir -p $DEPLOY_DIR/frontend $DEPLOY_DIR/infra/ec2-app"
     - scp "$ENV_FRONTEND" $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/frontend/.env
@@ -219,10 +208,8 @@ deploy-backend:
     - job: build-backend
       optional: true
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - backend/**/*
-        - .gitlab-ci.yml
+    - <<: *deploy-branch-rule
+      changes: *changes-backend
   script:
     - ssh $EC2_USER@$EC2_APP_HOST "mkdir -p $DEPLOY_DIR/backend $DEPLOY_DIR/infra/ec2-app"
     - scp "$ENV_BACKEND" $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/backend/.env
@@ -238,10 +225,8 @@ deploy-ai:
     - job: build-ai
       optional: true
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - ai/**/*
-        - .gitlab-ci.yml
+    - <<: *deploy-branch-rule
+      changes: *changes-ai
   script:
     - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/ai $DEPLOY_DIR/infra/ec2-data"
     - scp "$ENV_AI" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/ai/.env
@@ -257,10 +242,8 @@ deploy-mock-cctv:
     - job: build-mock-cctv
       optional: true
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - mock-cctv/**/*
-        - .gitlab-ci.yml
+    - <<: *deploy-branch-rule
+      changes: *changes-mock-cctv
   script:
     - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/mock-cctv $DEPLOY_DIR/infra/ec2-data"
     - scp "$ENV_MOCK_CCTV" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-cctv/.env
@@ -276,10 +259,8 @@ deploy-mock-radar:
     - job: build-mock-radar
       optional: true
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - mock-radar/**/*
-        - .gitlab-ci.yml
+    - <<: *deploy-branch-rule
+      changes: *changes-mock-radar
   script:
     - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/mock-radar $DEPLOY_DIR/infra/ec2-data"
     - scp "$ENV_MOCK_RADAR" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-radar/.env
@@ -295,10 +276,8 @@ deploy-data-pipeline:
     - job: build-data-pipeline
       optional: true
   rules:
-    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
-      changes:
-        - data-pipeline/**/*
-        - .gitlab-ci.yml
+    - <<: *deploy-branch-rule
+      changes: *changes-data-pipeline
   script:
     - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/data-pipeline $DEPLOY_DIR/infra/ec2-data"
     - scp "$ENV_DATA_PIPELINE" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/data-pipeline/.env
