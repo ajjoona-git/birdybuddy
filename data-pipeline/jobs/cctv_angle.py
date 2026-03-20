@@ -25,7 +25,8 @@ _HDFS_VIDEO = os.getenv("HDFS_NAMENODE_URL", "hdfs://namenode:9000") + \
 
 
 def run(spark: SparkSession) -> None:
-    df = spark.read.csv(_HDFS_VIDEO, header=True, schema=CCTV_SCHEMA)
+    df = spark.read.csv(_HDFS_VIDEO, header=True, schema=CCTV_SCHEMA) \
+        .filter(F.col("class_id") == F.lit(0))
 
     result = (
         df.groupBy("cam_id")
