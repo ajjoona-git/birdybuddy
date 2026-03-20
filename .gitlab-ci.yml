@@ -2,8 +2,6 @@ workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
       when: never
-    - if: '$CI_COMMIT_BEFORE_SHA == "0000000000000000000000000000000000000000"'
-      when: never
     - when: always
 
 stages:
@@ -19,7 +17,7 @@ variables:
 # 변경 감지 경로 앵커 (컴포넌트별 1회 정의 → lint/build/deploy 공유)
 # =================================================================
 .changes:
-  frontend:      &changes-frontend      [frontend/**/*,      .gitlab-ci.yml]
+  frontend:      &changes-frontend      [frontend/**/*,      infra/ec2-app/nginx/**/*,  .gitlab-ci.yml]
   backend:       &changes-backend       [backend/**/*,       .gitlab-ci.yml]
   ai:            &changes-ai            [ai/**/*,            .gitlab-ci.yml]
   mock-cctv:     &changes-mock-cctv     [mock-cctv/**/*,     .gitlab-ci.yml]
