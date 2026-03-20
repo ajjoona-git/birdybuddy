@@ -1,7 +1,7 @@
 import React from 'react';
 import CloseIcon from '@mui/icons-material/Close';
 import { Title } from '../../common/Title';
-import { useCctvLogs } from '../../../hooks/useCctvLogs';
+//import { useCctvLogs } from '../../../hooks/useCctvLogs';
 import { CctvStatusPanelModalLogs } from './CctvStatusPanelModalLogs';
 import { dummyCctvLogs } from '../../../types/dummies';
 

@@ -39,9 +39,10 @@ export const CctvStatusPanelIcon = ({ cctv, onClick }: CctvIconProps) => {
       {/* CCTV 아이콘 */}
       <div
         onClick={onClick}
-        className="absolute flex size-5 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-red-700 text-xs font-bold text-white"
+        className="absolute group flex size-5 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-red-700 text-xs font-bold text-white"
       >
         {cctvId}
+        <div className='absolute hidden group-hover:flex text-text-secondary bg-bg-primary rounded-md p-1 left-8 whitespace-nowrap'>탐지횟수: {ingestCount} / 총개체수: {totalCount}</div>
       </div>
       {/* CCTV 탐지 영역 */}
       <div
