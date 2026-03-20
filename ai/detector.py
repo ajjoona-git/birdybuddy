@@ -32,7 +32,11 @@ class Detector:
 
     @staticmethod
     def _letterbox(frame: np.ndarray) -> tuple[np.ndarray, float, int, int]:
-        """비율 유지 letterbox, 패딩값 114."""
+        """
+        비율을 유지하면서 640x640으로 리사이즈하고 패딩을 추가한다.
+        패딩값 114는 YOLOv8 학습 시 사용한 값과 동일하게 맞춘다.
+        returns: (padded_image, scale, pad_top, pad_left)
+        """
         h, w = frame.shape[:2]
         scale = INPUT_SIZE / max(h, w)
         nh, nw = int(h * scale), int(w * scale)
@@ -47,6 +51,11 @@ class Detector:
 
     @staticmethod
     def _nms(boxes: np.ndarray, scores: np.ndarray, iou_thresh: float) -> list[int]:
+        """
+        Non-Maximum Suppression.
+        동일 객체에 대해 중복 박스가 생성되는 경우 score가 높은 박스만 남긴다.
+        returns: 유지할 박스의 인덱스 리스트
+        """
         if len(boxes) == 0:
             return []
         x1, y1, x2, y2 = boxes[:, 0], boxes[:, 1], boxes[:, 2], boxes[:, 3]
@@ -67,6 +76,12 @@ class Detector:
         return keep
 
     def _preprocess(self, frame: np.ndarray) -> tuple[np.ndarray, float, int, int, int, int]:
+        """
+        추론 전 전처리.
+        letterbox로 640x640 변환 후 모델 입력 dtype에 맞게 양자화한다.
+        int8 모델의 경우 quantization 파라미터를 적용해 정확한 범위로 변환한다.
+        returns: (input_tensor, scale, pad_top, pad_left, orig_h, orig_w)
+        """
         orig_h, orig_w = frame.shape[:2]
         padded, scale, pad_top, pad_left = self._letterbox(frame)
 
@@ -90,6 +105,11 @@ class Detector:
         orig_h: int,
         orig_w: int,
     ) -> list[dict]:
+        """
+        추론 결과 후처리.
+        역양자화 → confidence 필터링 → 패딩/스케일 역변환 →
+        원본(1280x720) 기준 정규화 좌표 변환 → NMS 순으로 처리한다.
+        """
         preds = output[0]
 
         # 역양자화
@@ -161,8 +181,10 @@ class Detector:
 
     def detect(self, frame: np.ndarray) -> list[dict]:
         """
-        frame: BGR numpy array (원본 해상도)
-        returns: list of {class_id, x_center, y_center, width, height, box_640}
+        프레임에서 객체를 탐지한다.
+        frame: BGR numpy array (원본 해상도 1280x720)
+        returns: list of {class_id, x_center, y_center, width, height}
+                 좌표는 원본(1280x720) 기준 정규화값 (0~1)
         """
         tensor, scale, pad_top, pad_left, orig_h, orig_w = self._preprocess(frame)
 
