@@ -12,6 +12,8 @@ import java.util.List;
 public interface CctvDetectionRepository extends JpaRepository<CctvDetection, Long> {
     List<CctvDetection> findByIngestId(Long ingestId);
 
+    List<CctvDetection> findByIngestIdOrderByDetectionIdAsc(Long ingestId);
+
     @Query("""
             select detection
             from CctvDetection detection

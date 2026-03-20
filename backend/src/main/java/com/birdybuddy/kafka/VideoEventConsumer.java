@@ -19,19 +19,23 @@ import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class VideoEventConsumer {
 
-    private static final int FRAME_SIZE = 640;
+    private static final int BIRD_CLASS_ID = 0;
+    private static final int LOOKUP_ATTEMPTS = 20;
+    private static final long LOOKUP_DELAY_MS = 250L;
 
     private final CctvFrameIngestRepository ingestRepository;
     private final CctvDetectionRepository detectionRepository;
     private final SseService sseService;
 
-    @Transactional
+    @Transactional(readOnly = true)
     @KafkaListener(
             topics = "${app.kafka.detection-topic}",
             containerFactory = "videoEventListenerContainerFactory"
@@ -44,48 +48,61 @@ public class VideoEventConsumer {
             return;
         }
 
-        CctvFrameIngest ingest = saveIngest(message);
-        List<CctvDetection> detections = saveDetections(message, ingest);
-        sseService.pushCctvAlert(ingest, detections);
+        List<VideoEventMessage.Detection> birdDetections = extractBirdDetections(message);
+        if (birdDetections.isEmpty()) {
+            log.warn("Skip CCTV event without valid bird detections: camId={}, timestamp={}",
+                    message.getCamId(), message.getTimestamp());
+            return;
+        }
 
-        log.info("Saved CCTV event: ingestId={}, cameraId={}, detections={}",
+        CctvFrameIngest ingest = awaitPersistedIngest(message);
+        if (ingest == null) {
+            log.warn("Skip CCTV alert because persisted ingest was not found: camId={}, timestamp={}, s3Path={}",
+                    message.getCamId(), message.getTimestamp(), message.getS3Path());
+            return;
+        }
+
+        List<CctvDetection> detections = detectionRepository.findByIngestIdOrderByDetectionIdAsc(ingest.getIngestId());
+        if (detections.isEmpty()) {
+            log.warn("Skip CCTV alert because persisted detections were not found: ingestId={}, cameraId={}",
+                    ingest.getIngestId(), ingest.getCameraId());
+            return;
+        }
+
+        sseService.pushCctvAlert(ingest, detections);
+        log.info("Delivered CCTV alert: ingestId={}, cameraId={}, detections={}",
                 ingest.getIngestId(), ingest.getCameraId(), detections.size());
     }
 
-    private CctvFrameIngest saveIngest(VideoEventMessage message) {
-        CctvFrameIngest ingest = CctvFrameIngest.builder()
-                .cameraId(message.getCamId())
-                .ingestedAt(parseTimestamp(message.getTimestamp()))
-                .s3Path(message.getS3Path())
-                .frameWidth(FRAME_SIZE)
-                .frameHeight(FRAME_SIZE)
-                .modelVersion("yolo")
-                .build();
-        return ingestRepository.save(ingest);
+    private CctvFrameIngest awaitPersistedIngest(VideoEventMessage message) {
+        LocalDateTime ingestedAt = parseTimestamp(message.getTimestamp());
+
+        for (int attempt = 1; attempt <= LOOKUP_ATTEMPTS; attempt++) {
+            Optional<CctvFrameIngest> ingest = ingestRepository.findFirstByCameraIdAndIngestedAtAndS3Path(
+                    message.getCamId(),
+                    ingestedAt,
+                    message.getS3Path()
+            );
+            if (ingest.isPresent()) {
+                return ingest.get();
+            }
+
+            if (attempt < LOOKUP_ATTEMPTS) {
+                pauseBeforeRetry();
+            }
+        }
+
+        return null;
     }
 
-    private List<CctvDetection> saveDetections(VideoEventMessage message, CctvFrameIngest ingest) {
+    private List<VideoEventMessage.Detection> extractBirdDetections(VideoEventMessage message) {
         if (message.getDetections() == null) {
             return List.of();
         }
 
-        List<CctvDetection> detections = message.getDetections().stream()
-                .filter(this::isValidDetection)
-                .map(detection -> CctvDetection.builder()
-                        .ingestId(ingest.getIngestId())
-                        .objectClass("bird")
-                        .bboxX(toPixel(detection.getXCenter() - detection.getWidth() / 2))
-                        .bboxY(toPixel(detection.getYCenter() - detection.getHeight() / 2))
-                        .bboxW(toPixel(detection.getWidth()))
-                        .bboxH(toPixel(detection.getHeight()))
-                        .build())
+        return message.getDetections().stream()
+                .filter(this::isValidBirdDetection)
                 .toList();
-
-        if (detections.isEmpty()) {
-            return List.of();
-        }
-
-        return detectionRepository.saveAll(detections);
     }
 
     private LocalDateTime parseTimestamp(String timestamp) {
@@ -107,20 +124,27 @@ public class VideoEventConsumer {
         throw new IllegalArgumentException("Unsupported timestamp format: " + timestamp);
     }
 
-    private int toPixel(double normalized) {
-        int pixel = (int) Math.round(normalized * FRAME_SIZE);
-        return Math.max(0, Math.min(FRAME_SIZE, pixel));
+    private void pauseBeforeRetry() {
+        try {
+            Thread.sleep(LOOKUP_DELAY_MS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            log.warn("Interrupted while waiting for CCTV ingest persistence");
+        }
     }
 
     private boolean isValid(VideoEventMessage message) {
         return message != null
                 && message.getCamId() != null
                 && message.getTimestamp() != null
-                && !message.getTimestamp().isBlank();
+                && !message.getTimestamp().isBlank()
+                && message.getS3Path() != null
+                && !message.getS3Path().isBlank();
     }
 
-    private boolean isValidDetection(VideoEventMessage.Detection detection) {
+    private boolean isValidBirdDetection(VideoEventMessage.Detection detection) {
         return detection != null
+                && Objects.equals(detection.getClassId(), BIRD_CLASS_ID)
                 && detection.getXCenter() != null
                 && detection.getYCenter() != null
                 && detection.getWidth() != null

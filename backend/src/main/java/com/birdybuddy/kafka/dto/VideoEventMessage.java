@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
- * Kafka video-events 토픽 메시지 구조
+ * Kafka bird-detection 토픽 메시지 구조
  * YOLO 서버가 이벤트(새 감지) 발생 시 발행
  */
 @Getter

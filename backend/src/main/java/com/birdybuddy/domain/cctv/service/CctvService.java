@@ -94,6 +94,8 @@ public class CctvService {
         List<Camera> cameras = cameraRepository.findAll(Sort.by(Sort.Direction.ASC, "cameraId")).stream()
                 .filter(camera -> !Boolean.FALSE.equals(camera.getIsActive()))
                 .toList();
+        Map<Integer, ShortAggCounts> shortAggCounts = loadShortAggCounts();
+        boolean useShortAgg = !shortAggCounts.isEmpty();
 
         Integer airportId = cameras.stream()
                 .findFirst()
@@ -104,16 +106,21 @@ public class CctvService {
                         .orElse(null));
 
         List<CctvMapItemResponse> cctvList = cameras.stream()
-                .map(camera -> new CctvMapItemResponse(
-                        camera.getCameraId(),
-                        camera.getCameraId(),
-                        toDouble(camera.getMapX()),
-                        toDouble(camera.getMapY()),
-                        camera.getHeadingDeg(),
-                        camera.getFovDeg(),
-                        ingestRepository.countByCameraIdAndIngestedAtGreaterThanEqual(camera.getCameraId(), since),
-                        detectionRepository.countRecentDetectionsByCameraId(camera.getCameraId(), since)
-                ))
+                .map(camera -> {
+                    ShortAggCounts counts = useShortAgg
+                            ? shortAggCounts.getOrDefault(camera.getCameraId(), ShortAggCounts.ZERO)
+                            : loadRawShortAggCounts(camera.getCameraId(), since);
+
+                    return new CctvMapItemResponse(
+                            camera.getCameraId(),
+                            toDouble(camera.getMapX()),
+                            toDouble(camera.getMapY()),
+                            camera.getHeadingDeg(),
+                            camera.getFovDeg(),
+                            counts.ingestCount(),
+                            counts.totalCount()
+                    );
+                })
                 .toList();
 
         return new CctvMapResponse(airportId, cctvList);
@@ -387,6 +394,43 @@ public class CctvService {
         return value == null ? null : value.doubleValue();
     }
 
+    private ShortAggCounts loadRawShortAggCounts(Integer cameraId, LocalDateTime since) {
+        return new ShortAggCounts(
+                ingestRepository.countByCameraIdAndIngestedAtGreaterThanEqual(cameraId, since),
+                detectionRepository.countRecentDetectionsByCameraId(cameraId, since)
+        );
+    }
+
+    private Map<Integer, ShortAggCounts> loadShortAggCounts() {
+        return loadOrDefault(
+                "cctv_short_agg",
+                () -> {
+                    Map<Integer, ShortAggCounts> loaded = new HashMap<>();
+                    jdbcTemplate.query(
+                            """
+                            select camera_id, ingest_count, total_count
+                            from cctv_short_agg
+                            order by camera_id asc
+                            """,
+                            (ResultSet rs) -> {
+                                while (rs.next()) {
+                                    loaded.put(
+                                            rs.getInt("camera_id"),
+                                            new ShortAggCounts(
+                                                    rs.getLong("ingest_count"),
+                                                    rs.getLong("total_count")
+                                            )
+                                    );
+                                }
+                                return null;
+                            }
+                    );
+                    return loaded;
+                },
+                Map.of()
+        );
+    }
+
     private <T> T loadOrDefault(String sourceName, Supplier<T> loader, T fallback) {
         try {
             return loader.get();
@@ -394,6 +438,10 @@ public class CctvService {
             log.warn("Skipping unavailable CCTV data source: {}", sourceName, e);
             return fallback;
         }
+    }
+
+    private record ShortAggCounts(long ingestCount, long totalCount) {
+        private static final ShortAggCounts ZERO = new ShortAggCounts(0L, 0L);
     }
 
     private enum TrendPeriod {
