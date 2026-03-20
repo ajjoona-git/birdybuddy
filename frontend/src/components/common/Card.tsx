@@ -7,7 +7,7 @@ interface BirdProps {
 export const Card = ({bird}: BirdProps) =>{
   return(
 
-    <div className="w-full pb-4 flex flex-col gap-2">
+    <div className="w-full pb-4 flex flex-1 flex-col gap-2">
       <div>
         <img src={bird.image} alt={bird.name} className="aspect-video"/>
       </div>
