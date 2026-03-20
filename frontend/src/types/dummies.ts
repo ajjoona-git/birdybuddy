@@ -1,6 +1,13 @@
 import type { Cctv, CctvLogResponse } from "./cctv";
 import type { RadarBirdData } from "./radar";
+import type { StatusResponse } from "./status";
 
+export const dummyStatus: StatusResponse = {
+  serverTime: "2026-03-20T14:30:00",
+  temp: 22.5,
+  wind: 3.2,
+  weather: "맑음",
+};
 
 export const dummyCctvList: Cctv[] = [
   {

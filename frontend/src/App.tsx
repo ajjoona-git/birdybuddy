@@ -2,9 +2,12 @@ import { Routes, Route } from 'react-router-dom';
 import { DefaultLayout } from './components/layout/DefaultLayout';
 import LongTermPage from './pages/LongTermPage';
 import ShortTermPage from './pages/ShortTermPage';
+import { useTime } from './hooks/useTime';
 
 
 function App() {
+  useTime();
+
   return (
     <>
       <Routes>

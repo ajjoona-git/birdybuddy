@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { RadarBirdData } from '../types/radar';
-import { getAltitudeColor } from '../utils/radarAltitude';
+import { getAltitudeColor } from '../utils/radarAltitudeUtils';
 
 export function useRadarCanvas(birds: RadarBirdData[]) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);

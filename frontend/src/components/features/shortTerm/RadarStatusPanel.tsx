@@ -3,7 +3,7 @@ import { useBirdStore } from '../../../store/radarStore';
 import { useEffect } from 'react';
 import { dummyBirds } from '../../../types/dummies';
 import type { RadarBirdData } from '../../../types/radar';
-import { ALTITUDE_RANGES } from '../../../utils/radarAltitude';
+import { ALTITUDE_RANGES } from '../../../utils/radarAltitudeUtils';
 
 const birds: RadarBirdData[] = dummyBirds;
 
