@@ -8,6 +8,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 public interface CctvFrameIngestRepository extends JpaRepository<CctvFrameIngest, Long> {
     @Query("""
@@ -19,4 +20,10 @@ public interface CctvFrameIngestRepository extends JpaRepository<CctvFrameIngest
     List<CctvFrameIngest> findRecentByCameraId(@Param("cameraId") Integer cameraId, Pageable pageable);
 
     long countByCameraIdAndIngestedAtGreaterThanEqual(Integer cameraId, LocalDateTime since);
+
+    Optional<CctvFrameIngest> findFirstByCameraIdAndIngestedAtAndS3Path(
+            Integer cameraId,
+            LocalDateTime ingestedAt,
+            String s3Path
+    );
 }
