@@ -61,9 +61,10 @@ ai/data/raw/
 # mock_edge generated data
 mock_edge/data/
 
-# data_pipeline outputs
-data_pipeline/output/
-data_pipeline/checkpoints/
+# data-pipeline outputs
+data-pipeline/output/
+data-pipeline/checkpoints/
+data-pipeline/data/
 
 # =============================================================================
 # Infra (Terraform / Docker)
@@ -117,6 +118,7 @@ out/
 logs/
 tmp/
 temp/
+**/.codex-*
 
 
 # AI Agents
