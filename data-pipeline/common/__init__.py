@@ -22,6 +22,7 @@ from common.spark_session import create_spark_session, get_streaming_spark_sessi
 from common.schemas import (
     RADAR_RAW_SCHEMA,
     RADAR_TRANSFORMED_SCHEMA,
+    VIDEO_EVENT_SCHEMA,
 )
 
 __all__ = [
@@ -44,4 +45,5 @@ __all__ = [
     # Schemas
     "RADAR_RAW_SCHEMA",
     "RADAR_TRANSFORMED_SCHEMA",
+    "VIDEO_EVENT_SCHEMA",
 ]

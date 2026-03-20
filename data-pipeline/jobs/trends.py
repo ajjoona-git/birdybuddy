@@ -31,7 +31,8 @@ def _read_radar(spark: SparkSession) -> DataFrame:
 
 def _read_cctv(spark: SparkSession) -> DataFrame:
     return spark.read.csv(_HDFS_VIDEO, header=True, schema=CCTV_SCHEMA) \
-        .withColumn("ts", F.to_timestamp("timestamp"))
+        .withColumn("ts", F.to_timestamp("timestamp")) \
+        .filter(F.col("class_id") == F.lit(0))
 
 
 def _yearly(df: DataFrame, sensor: str) -> DataFrame:
