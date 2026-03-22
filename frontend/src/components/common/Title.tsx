@@ -1,14 +1,34 @@
+import type { DropdownMenu } from '../../types/dropdown';
+import Dropdown from './Dropdown';
+
 interface TitleProps {
   title: string;
   fontSize?: Allowed;
+  dropdowns?: DropdownMenu[];
 }
 
 type Allowed = 'text-sm' | 'text-md' | 'text-lg' | 'text-xl' | 'text-2xl';
 
-export const Title = ({ title, fontSize = "text-xl" }: TitleProps) => {
+export const Title = ({
+  title,
+  fontSize = 'text-xl',
+  dropdowns,
+}: TitleProps) => {
   return (
-    <div className={`w-full flex border-b border-border-primary pb-2 font-bold text-text-secondary ${fontSize}`}>
-      {title}
+    <div
+      className={`border-border-primary text-text-secondary flex w-full justify-between border-b pb-2 font-bold ${fontSize}`}
+    >
+      <div>{title}</div>
+      <div className="flex flex-row">
+        {dropdowns?.map((dropdown, index) => (
+          <Dropdown
+            key={index}
+            items={dropdown.items}
+            onSelect={dropdown.onSelect}
+            placeholder={dropdown.placeholder}
+          />
+        ))}
+      </div>
     </div>
   );
 };
