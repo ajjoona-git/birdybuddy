@@ -39,12 +39,10 @@ export const HeatmapSectionArea = () => {
       show: true,
       trigger: 'item',
       formatter: (params: any) => {
-        const [x, y, value] = params.value;
+        const [value] = params.value;
 
         return `
-      x: ${x}<br/>
-      y: ${y}<br/>
-      count: ${value}
+      탐지횟수: ${value}
     `;
       },
     },
@@ -69,12 +67,8 @@ export const HeatmapSectionArea = () => {
   };
 
   return (
-    <div className="aspect-square h-full">
-      <ReactECharts
-        option={option}
-        style={{ height: '100%', width: '100%' }}
-        className="h-[80%] aspect-square"
-      />
+    <div className="abolute aspect-square h-[80%] p-2">
+      <ReactECharts option={option} style={{ height: '100%', width: '100%' }} />
     </div>
   );
 };
