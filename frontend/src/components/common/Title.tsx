@@ -16,9 +16,9 @@ export const Title = ({
 }: TitleProps) => {
   return (
     <div
-      className={`border-border-primary text-text-secondary flex w-full justify-between border-b pb-2 font-bold ${fontSize}`}
+      className={`border-border-primary text-text-secondary flex w-full justify-between border-b font-bold ${fontSize}`}
     >
-      <div>{title}</div>
+      <div className="pb-2">{title}</div>
       <div className="flex flex-row">
         {dropdowns?.map((dropdown, index) => (
           <Dropdown

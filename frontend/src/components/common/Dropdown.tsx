@@ -33,16 +33,19 @@ const Dropdown = ({ items, onSelect, placeholder }: DropdownMenu) => {
 
   return (
     <div ref={dropdownRef} className="relative inline-block">
-      <button onClick={() => setIsOpen((prev) => !prev)} className="border p-2">
+      <button
+        onClick={() => setIsOpen((prev) => !prev)}
+        className={`w-20 border-b-2 pb-2 ${isOpen ? 'border-text-primary' : 'border-bg-secondary'}`}
+      >
         {selectedLabel ?? placeholder}
       </button>
       {isOpen && (
-        <ul className="absolute z-10 w-full border bg-white">
+        <ul className="bg-bg-secondary border-border-secondary absolute z-10 w-full rounded-sm border">
           {items.map((item) => (
             <li
               key={item.id}
               onClick={() => handleSelect(item)}
-              className="cursor-pointer p-2 hover:bg-gray-100"
+              className="hover:bg-bg-tertiary cursor-pointer p-2 text-sm"
             >
               {item.label}
             </li>
