@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { DropdownMenu, Item } from '../../types/dropdown';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
 
 const Dropdown = ({ items, onSelect, placeholder }: DropdownMenu) => {
   const [isOpen, setIsOpen] = useState(false);
@@ -37,7 +38,7 @@ const Dropdown = ({ items, onSelect, placeholder }: DropdownMenu) => {
         onClick={() => setIsOpen((prev) => !prev)}
         className={`w-20 border-b-2 pb-2 ${isOpen ? 'border-text-primary' : 'border-bg-secondary'}`}
       >
-        {selectedLabel ?? placeholder}
+        {selectedLabel ?? placeholder} <ArrowDropDownIcon />
       </button>
       {isOpen && (
         <ul className="bg-bg-secondary border-border-secondary absolute z-10 w-full rounded-sm border">
