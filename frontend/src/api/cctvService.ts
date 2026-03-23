@@ -3,6 +3,7 @@ import type {
   CctvLogResponse,
   CctvMapResponse,
   CctvReport,
+  CctvWebRtcResponse,
 } from '../types/cctv';
 import { axiosInstance } from './axiosInstance';
 
@@ -18,9 +19,22 @@ export const getCctvLogs = async (
   limit: number,
 ): Promise<CctvLogResponse> => {
   const resp = await axiosInstance.get<CctvLogResponse>(
-    `/api/cctv/short/logs`,
+    '/api/cctv/short/logs',
     {
       params: { cctvId, limit },
+    },
+  );
+  return resp.data;
+};
+
+// 실시간 페이지 - cctv WebRTC stream 정보 가져오기
+export const getCctvStream = async (
+  cctvId: number | string,
+): Promise<CctvWebRtcResponse> => {
+  const resp = await axiosInstance.get<CctvWebRtcResponse>(
+    '/api/cctv/webrtc',
+    {
+      params: { cctvId },
     },
   );
   return resp.data;

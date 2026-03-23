@@ -71,3 +71,11 @@ export interface CctvLogResponse {
   frameHeight: number;
   detections: Detection[];
 }
+
+export interface CctvWebRtcResponse {
+  cctvId: number;
+  cameraName: string | null;
+  streamPath: string;
+  sourceStreamUrl: string | null;
+  whepUrl: string;
+}
