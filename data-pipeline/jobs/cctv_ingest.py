@@ -239,7 +239,7 @@ def build_stream(spark: SparkSession) -> DataFrame:
         spark.readStream
         .format("kafka")
         .option("kafka.bootstrap.servers", kafka_config.BOOTSTRAP_SERVERS)
-        .option("subscribe", kafka_config.VIDEO_TOPIC)
+        .option("subscribe", kafka_config.DETECTION_TOPIC)
         .option("startingOffsets", _KAFKA_STARTING_OFFSETS)
         .option("failOnDataLoss", "false")
         .load()
@@ -275,7 +275,7 @@ def main() -> None:
         checkpoint_path=spark_config.CHECKPOINT_VIDEO_PATH,
     )
     query = start(spark)
-    logger.info("Started CCTV ingest stream: topic=%s", kafka_config.VIDEO_TOPIC)
+    logger.info("Started CCTV ingest stream: topic=%s", kafka_config.DETECTION_TOPIC)
     query.awaitTermination()
 
 

@@ -27,7 +27,7 @@ _minio_client = Minio(
 
 # ── Kafka ──────────────────────────────────────────────────────────────────────
 _KAFKA_BOOTSTRAP_SERVERS = os.environ["KAFKA_BOOTSTRAP_SERVERS"]
-_KAFKA_TOPIC = os.environ.get("KAFKA_DETECTION_TOPIC", "bird-detection")
+_KAFKA_TOPIC = os.environ.get("KAFKA_DETECTION_TOPIC", "bird.detection")
 
 _producer = Producer({"bootstrap.servers": _KAFKA_BOOTSTRAP_SERVERS})
 
