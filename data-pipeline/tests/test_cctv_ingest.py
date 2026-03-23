@@ -14,7 +14,10 @@ def _install_test_stubs() -> None:
     fake_common.VIDEO_EVENT_SCHEMA = object()
     fake_common.get_streaming_spark_session = lambda *args, **kwargs: None
     fake_common.hdfs_config = types.SimpleNamespace(NAMENODE_URL="hdfs://namenode:9000", VIDEO_PATH="/data/video")
-    fake_common.kafka_config = types.SimpleNamespace(BOOTSTRAP_SERVERS="localhost:9092", VIDEO_TOPIC="bird-detection")
+    fake_common.kafka_config = types.SimpleNamespace(
+        BOOTSTRAP_SERVERS="localhost:9092",
+        DETECTION_TOPIC="bird.detection",
+    )
     fake_common.postgres_config = types.SimpleNamespace(
         HOST="localhost",
         PORT=5432,

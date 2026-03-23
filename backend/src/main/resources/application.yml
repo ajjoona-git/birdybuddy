@@ -28,7 +28,7 @@ spring:
 
 app:
   kafka:
-    detection-topic: ${KAFKA_DETECTION_TOPIC:bird-detection}
+    detection-topic: ${KAFKA_DETECTION_TOPIC:bird.detection}
 
 server:
   port: 8080

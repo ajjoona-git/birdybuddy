@@ -16,7 +16,7 @@ spring:
 
 app:
   kafka:
-    detection-topic: bird-detection
+    detection-topic: bird.detection
 
 MINIO_ENDPOINT: http://localhost:9000
 MINIO_ACCESS_KEY: admin

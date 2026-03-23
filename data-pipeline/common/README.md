@@ -36,9 +36,9 @@ from common import kafka_config, spark_config, RADAR_RAW_SCHEMA
 | 속성 | 환경변수 | 기본값 |
 |------|---------|--------|
 | `BOOTSTRAP_SERVERS` | `KAFKA_BOOTSTRAP_SERVERS` | `localhost:9094` |
-| `RADAR_TOPIC` | `KAFKA_RADAR_TOPIC` | `radar-events` |
-| `RADAR_TRANSFORMED_TOPIC` | `KAFKA_RADAR_TRANSFORMED_TOPIC` | `radar-transformed` |
-| `VIDEO_TOPIC` | `KAFKA_VIDEO_TOPIC` | `video-events` |
+| `RADAR_TOPIC` | `KAFKA_RADAR_TOPIC` | `radar.events` |
+| `RADAR_TRANSFORMED_TOPIC` | `KAFKA_RADAR_TRANSFORMED_TOPIC` | `radar.transformed` |
+| `DETECTION_TOPIC` | `KAFKA_DETECTION_TOPIC` | `bird.detection` |
 
 ### hdfs.py
 
@@ -83,7 +83,7 @@ from common import kafka_config, spark_config, RADAR_RAW_SCHEMA
 
 ## schemas.py
 
-### RADAR_RAW_SCHEMA (radar-events)
+### RADAR_RAW_SCHEMA (radar.events)
 
 | 필드 | 타입 | Nullable |
 |------|------|----------|
@@ -104,7 +104,7 @@ from common import kafka_config, spark_config, RADAR_RAW_SCHEMA
 | `target_threat` | Integer | Yes |
 | `alert_time` | Double | Yes |
 
-### RADAR_TRANSFORMED_SCHEMA (radar-transformed)
+### RADAR_TRANSFORMED_SCHEMA (radar.transformed)
 
 | 필드 | 타입 | Nullable |
 |------|------|----------|
@@ -126,9 +126,9 @@ y = range × cos(elevation) × cos(azimuth)
 
 ```bash
 KAFKA_BOOTSTRAP_SERVERS=<your-kafka-bootstrap-server>
-KAFKA_RADAR_TOPIC=radar-events
-KAFKA_RADAR_TRANSFORMED_TOPIC=radar-transformed
-KAFKA_VIDEO_TOPIC=video-events
+KAFKA_RADAR_TOPIC=radar.events
+KAFKA_RADAR_TRANSFORMED_TOPIC=radar.transformed
+KAFKA_DETECTION_TOPIC=bird.detection
 HDFS_NAMENODE_URL=<your-hdfs-url>
 HDFS_RADAR_PATH=/data/radar
 HDFS_VIDEO_PATH=/data/video
