@@ -17,7 +17,7 @@ export interface RadarHeatmapData {
 }
 
 export interface RadarHeatmapResponse {
-  period: "DAY" | "WEEK" | "MONTH" | "YEAR";
+  period: 'DAY' | 'WEEK' | 'MONTH' | 'YEAR';
   height: 1000 | 3000 | 5000;
   birds: RadarHeatmapData[];
 }
