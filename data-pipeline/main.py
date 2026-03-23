@@ -1,16 +1,17 @@
 """
-data-pipeline 진입점
-
-컨테이너 시작 시 즉시 1회 실행 후, 매일 새벽 2시에 재실행합니다.
+Batch scheduler for long-term analytics and short-term CCTV summaries.
 """
+
+import logging
 import os
 import time
-import logging
 from datetime import datetime
 
 import schedule
 from dotenv import load_dotenv
 from pyspark.sql import SparkSession
+
+from jobs import cctv_angle, cctv_short_agg, radar_heatmap, trends
 
 load_dotenv()
 
@@ -20,7 +21,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-from jobs import trends, radar_heatmap, cctv_angle
+_SHORT_AGG_INTERVAL_MINUTES = max(1, int(os.getenv("CCTV_SHORT_AGG_INTERVAL_MINUTES", "1")))
 
 
 def _create_spark() -> SparkSession:
@@ -28,33 +29,42 @@ def _create_spark() -> SparkSession:
         SparkSession.builder
         .appName("birdybuddy-data-pipeline")
         .master(os.getenv("SPARK_MASTER", "spark://spark-master:7077"))
-        .config("spark.driver.memory",   os.getenv("SPARK_DRIVER_MEMORY",   "1g"))
+        .config("spark.driver.memory", os.getenv("SPARK_DRIVER_MEMORY", "1g"))
         .config("spark.executor.memory", os.getenv("SPARK_EXECUTOR_MEMORY", "1g"))
         .config("spark.jars", "/app/jars/postgresql-42.7.3.jar")
         .getOrCreate()
     )
 
 
-def run_all() -> None:
-    logger.info("======= 배치 시작: %s =======", datetime.now())
+def run_long_term() -> None:
+    logger.info("======= Long-term batch start: %s =======", datetime.now())
     spark = _create_spark()
     try:
         trends.run(spark)
         radar_heatmap.run(spark)
         cctv_angle.run(spark)
-        logger.info("======= 배치 완료 =======")
+        logger.info("======= Long-term batch complete =======")
     except Exception:
-        logger.exception("배치 중 오류 발생")
+        logger.exception("Long-term batch failed")
     finally:
         spark.stop()
 
 
-# 컨테이너 시작 시 즉시 1회 실행
-run_all()
+def run_short_term() -> None:
+    logger.info("======= CCTV short aggregate start: %s =======", datetime.now())
+    try:
+        cctv_short_agg.refresh_summary()
+        logger.info("======= CCTV short aggregate complete =======")
+    except Exception:
+        logger.exception("CCTV short aggregate failed")
 
-# 매일 새벽 2시 재실행
-schedule.every().day.at("02:00").do(run_all)
+
+run_long_term()
+run_short_term()
+
+schedule.every().day.at("02:00").do(run_long_term)
+schedule.every(_SHORT_AGG_INTERVAL_MINUTES).minutes.do(run_short_term)
 
 while True:
     schedule.run_pending()
-    time.sleep(60)
+    time.sleep(1)

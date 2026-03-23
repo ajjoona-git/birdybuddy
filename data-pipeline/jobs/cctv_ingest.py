@@ -8,8 +8,6 @@ from typing import Any
 from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
-from jobs.cctv_short_agg import refresh_summary
-
 from common import (
     VIDEO_EVENT_SCHEMA,
     get_streaming_spark_session,
@@ -224,14 +222,6 @@ def _write_postgres(batch_df: DataFrame, batch_id: int) -> None:
     )
 
 
-def _refresh_short_agg(batch_id: int) -> None:
-    try:
-        rows = refresh_summary()
-        logger.info("Refreshed CCTV short aggregate after batch: batchId=%s, rows=%s", batch_id, rows)
-    except Exception:
-        logger.exception("Failed to refresh CCTV short aggregate after batch: batchId=%s", batch_id)
-
-
 def process_batch(batch_df: DataFrame, batch_id: int) -> None:
     if batch_df.isEmpty():
         return
@@ -240,7 +230,6 @@ def process_batch(batch_df: DataFrame, batch_id: int) -> None:
     try:
         _write_hdfs(batch_df)
         _write_postgres(batch_df, batch_id)
-        _refresh_short_agg(batch_id)
     finally:
         batch_df.unpersist()
 
