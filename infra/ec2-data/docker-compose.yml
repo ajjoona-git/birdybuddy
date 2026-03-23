@@ -130,7 +130,7 @@ services:
 
   # ── Apache Spark (Official Image) ─────────────────────────────────
   spark-master:
-    image: apache/spark:4.1.1
+    image: apache/spark:4.0.2
     container_name: birdybuddy-spark-master
     hostname: spark-master
     ports:
@@ -144,7 +144,7 @@ services:
     restart: always
 
   spark-worker:
-    image: apache/spark:4.1.1
+    image: apache/spark:4.0.2
     container_name: birdybuddy-spark-worker
     hostname: spark-worker
     depends_on:

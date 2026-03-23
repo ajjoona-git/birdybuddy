@@ -19,8 +19,8 @@ class SparkConfig:
 
     # 직접 Scala 코드를 작성하지 않아도 Spark 패키지 호환성 위해 binary version이 필요하다.
     SCALA_VERSION: str = os.getenv("SCALA_VERSION", "2.13")
-    SPARK_VERSION: str = os.getenv("SPARK_VERSION", "4.1.1")
-    KAFKA_CONNECTOR_VERSION: str = os.getenv("KAFKA_CONNECTOR_VERSION", "4.1.1")
+    SPARK_VERSION: str = os.getenv("SPARK_VERSION", "4.0.2")
+    KAFKA_CONNECTOR_VERSION: str = os.getenv("KAFKA_CONNECTOR_VERSION", "4.0.2")
     EXTRA_PACKAGES: str = os.getenv("SPARK_EXTRA_PACKAGES", "")
 
     @property
