@@ -1,48 +1,45 @@
 import ReactECharts from 'echarts-for-react';
-interface heatmapData {
-  x: number;
-  y: number;
-  count: number;
-}
+import { useHeatmap } from '../../../hooks/useHeatmap';
+import { useMemo } from 'react';
+import { circularHeatmap } from '../../../utils/heatmapUtils';
 
-const chartData: heatmapData[] = [];
-for (let y = 0; y < 100; y++) {
-  for (let x = 0; x < 100; x++) {
-    chartData.push({
-      x,
-      y,
-      count: Math.floor(Math.random() * 100),
-    });
-  }
-}
+// 더미데이터 보여주는 로직 혹시 몰라서 살려둠
+// interface heatmapData {
+//   x: number;
+//   y: number;
+//   count: number;
+// }
 
-const centerX = 49;
-const centerY = 49;
-const radius = 50;
+// const chartData: heatmapData[] = [];
+// for (let y = 0; y < 100; y++) {
+//   for (let x = 0; x < 100; x++) {
+//     chartData.push({
+//       x,
+//       y,
+//       count: Math.floor(Math.random() * 100),
+//     });
+//   }
+// }
 
-const processedData = chartData.map((d) => {
-  const dx = d.x - centerX;
-  const dy = d.y - centerY;
-  const isInside = Math.sqrt(dx * dx + dy * dy) < radius;
-
-  return {
-    ...d,
-    // 원 안이면 그대로, 밖이면 0으로 변경
-    count: isInside ? d.count : null,
-  };
-});
+// const centerX = 49;
+// const centerY = 49;
+// const radius = 50;
 
 export const HeatmapSectionArea = () => {
-  // 2. 히트맵 설정 옵션
+  const { heatmapData } = useHeatmap();
+
+  const processedData = useMemo(() => {
+    return circularHeatmap(heatmapData);
+  }, [heatmapData]);
+
   const option = {
     tooltip: {
       show: true,
       trigger: 'item',
       formatter: (params: any) => {
-        const [value] = params.value;
-
+        const count = params.value ? params.value[2] : 0;
         return `
-      탐지횟수: ${value}
+      탐지횟수: ${count}, x: ${params.value[0]}, y: ${params.value[1]}
     `;
       },
     },
