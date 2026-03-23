@@ -1,6 +1,14 @@
-import type { Cctv, CctvLogResponse } from "./cctv";
+import type { Cctv, CctvLogResponse, CctvReport } from "./cctv";
 import type { RadarBirdData } from "./radar";
 import type { StatusResponse } from "./status";
+
+export const dummyCctvReport: CctvReport[] = [
+      { cctvId: 1, ingestCount: 10, totalCount: 30, offsetX: 0, offsetY: 0 },
+      { cctvId: 2, ingestCount: 1, totalCount: 45, offsetX: 0, offsetY: 0 },
+      { cctvId: 3, ingestCount: 12, totalCount: 35, offsetX: 0, offsetY: 0 },
+      { cctvId: 4, ingestCount: 5, totalCount: 20, offsetX: 0, offsetY: 0 },
+    ];
+
 
 export const dummyStatus: StatusResponse = {
   serverTime: "2026-03-20T14:30:00",

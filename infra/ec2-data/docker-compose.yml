@@ -130,8 +130,9 @@ services:
 
   # ── Apache Spark (Official Image) ─────────────────────────────────
   spark-master:
-    image: apache/spark:4.1.1
+    image: apache/spark:4.0.2
     container_name: birdybuddy-spark-master
+    hostname: spark-master
     ports:
       - "8080:8080"   # Spark Master Web UI
       - "7077:7077"   # Spark Master RPC
@@ -143,8 +144,9 @@ services:
     restart: always
 
   spark-worker:
-    image: apache/spark:4.1.1
+    image: apache/spark:4.0.2
     container_name: birdybuddy-spark-worker
+    hostname: spark-worker
     depends_on:
       - spark-master
     environment:

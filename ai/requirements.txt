@@ -1,5 +1,5 @@
 opencv-python-headless==4.9.0.80
 tflite-runtime==2.14.0
 minio==7.2.7
-confluent-kafka==2.3.0
+confluent-kafka==2.6.1
 numpy==1.26.4

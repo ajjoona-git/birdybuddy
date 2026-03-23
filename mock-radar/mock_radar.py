@@ -1,6 +1,6 @@
 """
 레이더 Mock Producer
-실제 레이더 장비 대신 CSV에 있는 데이터를 사용하여 마치 실시간 센서 데이터처럼 Kafka radar-events 토픽에 발행
+실제 레이더 장비 대신 CSV에 있는 데이터를 사용하여 마치 실시간 센서 데이터처럼 Kafka radar.events 토픽에 발행
 
 전체 동작 흐름
 --------------
@@ -24,7 +24,7 @@
    - `timestamp`는 별도로 계산하여 추가한다.
 
 6. Kafka 토픽으로 전송한다
-   - 생성된 JSON 메시지를 `radar-events` 토픽으로 비동기 발행한다.
+   - 생성된 JSON 메시지를 `radar.events` 토픽으로 비동기 발행한다.
 
 7. 종료 시 flush 수행
    - Producer 내부 버퍼에 남아있는 메시지를 모두 전송한 후 종료한다.
@@ -33,7 +33,8 @@
 
 import argparse # 실행 시 커맨드라인 인자를 받기 위한 표준 라이브러리.
 import json # 파이썬 dict 객체를 JSON 문자열로 변환할 때 사용.
-import logging 
+import logging
+import os
 import sys
 import time # sleep(대기), monotonic(경과시간 측정) 등에 사용.
 from datetime import datetime, timezone
@@ -82,9 +83,10 @@ MESSAGE_FIELDS = [
 ]
 # timestamp와 sensor_id는 CSV에서 그대로 가져오는 게 아니라 코드에서 따로 생성하므로 이 리스트에는 포함하지 않음.
 
-DEFAULT_SENSOR_ID = 1
-DEFAULT_BOOTSTRAP = "localhost:9094"
-DEFAULT_TOPIC = "radar-events"
+DEFAULT_CSV       = os.environ.get("RADAR_CSV_PATH", "")
+DEFAULT_BOOTSTRAP = os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "localhost:9094")
+DEFAULT_TOPIC     = os.environ.get("KAFKA_RADAR_TOPIC", "radar.events")
+DEFAULT_SENSOR_ID = int(os.environ.get("AIRPORT_ID", "1"))
 
 # ── Kafka Producer 설정 ──────────────────────────────────────────
 PRODUCER_LINGER_MS = 50          # 메시지 배치 전 대기 시간(ms)
@@ -302,21 +304,26 @@ def main():
 
     옵션:
         --bootstrap: Kafka 브로커 주소 (기본값: localhost:9094)
-        --topic: Kafka 토픽명 (기본값: radar-events)
+        --topic: Kafka 토픽명 (기본값: radar.events)
         --sensor-id: 센서 ID (기본값: 1)
         --speed: 재생 속도 배율 (기본값: 1.0)
     """
     parser = argparse.ArgumentParser(description="레이더 Mock Producer")
-    parser.add_argument("csv", help="레이더 CSV 파일 경로 (ALL_MERGED.csv)")
+    parser.add_argument("csv", nargs="?", default=DEFAULT_CSV,
+                        help=f"레이더 CSV 파일 경로 (기본값: $RADAR_CSV_PATH={DEFAULT_CSV!r})")
     parser.add_argument("--bootstrap", default=DEFAULT_BOOTSTRAP,
-                        help=f"Kafka bootstrap servers (default: {DEFAULT_BOOTSTRAP})")
+                        help=f"Kafka bootstrap servers (기본값: $KAFKA_BOOTSTRAP_SERVERS={DEFAULT_BOOTSTRAP!r})")
     parser.add_argument("--topic", default=DEFAULT_TOPIC,
-                        help=f"Kafka 토픽 (default: {DEFAULT_TOPIC})")
+                        help=f"Kafka 토픽 (기본값: $KAFKA_RADAR_TOPIC={DEFAULT_TOPIC!r})")
     parser.add_argument("--sensor-id", type=int, default=DEFAULT_SENSOR_ID,
-                        help=f"센서 ID (default: {DEFAULT_SENSOR_ID})")
+                        help=f"센서 ID (기본값: $AIRPORT_ID={DEFAULT_SENSOR_ID})")
     parser.add_argument("--speed", type=float, default=1.0,
                         help="재생 속도 배율 (default: 1.0, 10이면 10배속)")
     args = parser.parse_args()
+
+    if not args.csv:
+        logger.error("CSV 파일 경로가 필요합니다. 인자로 전달하거나 RADAR_CSV_PATH 환경변수를 설정하세요.")
+        sys.exit(1)
 
     csv_file = Path(args.csv)
     if not csv_file.exists():

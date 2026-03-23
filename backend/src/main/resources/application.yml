@@ -33,3 +33,7 @@ logging:
   level:
     com.birdybuddy: DEBUG
     org.apache.kafka: WARN
+
+app:
+  media-proxy:
+    public-whep-base-url: ${MEDIA_PROXY_PUBLIC_WHEP_BASE_URL}

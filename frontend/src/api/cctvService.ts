@@ -1,7 +1,9 @@
 import type {
+  CctvGraphResponse,
   CctvLogResponse,
   CctvMapResponse,
-  CctvReportResponse,
+  CctvReport,
+  CctvWebRtcResponse,
 } from '../types/cctv';
 import { axiosInstance } from './axiosInstance';
 
@@ -17,9 +19,22 @@ export const getCctvLogs = async (
   limit: number,
 ): Promise<CctvLogResponse> => {
   const resp = await axiosInstance.get<CctvLogResponse>(
-    `/api/cctv/short/logs`,
+    '/api/cctv/short/logs',
     {
       params: { cctvId, limit },
+    },
+  );
+  return resp.data;
+};
+
+// 실시간 페이지 - cctv WebRTC stream 정보 가져오기
+export const getCctvStream = async (
+  cctvId: number | string,
+): Promise<CctvWebRtcResponse> => {
+  const resp = await axiosInstance.get<CctvWebRtcResponse>(
+    '/api/cctv/webrtc',
+    {
+      params: { cctvId },
     },
   );
   return resp.data;
@@ -28,8 +43,8 @@ export const getCctvLogs = async (
 // 장기 페이지 - cctv 그래프
 export const getCctvTrends = async (
   period: string = 'DAY',
-): Promise<CctvReportResponse> => {
-  const resp = await axiosInstance.get<CctvReportResponse>(
+): Promise<CctvGraphResponse> => {
+  const resp = await axiosInstance.get<CctvGraphResponse>(
     '/api/cctv/long/trends',
     {
       params: { period },
@@ -39,8 +54,8 @@ export const getCctvTrends = async (
 };
 
 // 장기 페이지 - cctv보고서
-export const getCctvReport = async (): Promise<CctvReportResponse> => {
-  const resp = await axiosInstance.get<CctvReportResponse>(
+export const getCctvReport = async (): Promise<CctvReport[]> => {
+  const resp = await axiosInstance.get<CctvReport[]>(
     '/api/cctv/long/angle',
   );
   return resp.data;
