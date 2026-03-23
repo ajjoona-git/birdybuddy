@@ -136,6 +136,7 @@ services:
     build:
       context: ./mock-radar
     container_name: birdybuddy-mock-radar
+    command: ["python", "mock_radar.py", "/app/radar.csv"]
     volumes:
       - ./mock-radar:/app
     env_file:
