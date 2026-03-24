@@ -1,5 +1,6 @@
 FROM python:3.11-slim
 WORKDIR /app
+ENV PYTHONPATH=/app
 
 # PySpark는 Java 필요
 RUN apt-get update && apt-get install -y --no-install-recommends \
