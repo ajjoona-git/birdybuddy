@@ -197,7 +197,8 @@ deploy-frontend:
     - ssh $EC2_USER@$EC2_APP_HOST "mkdir -p $DEPLOY_DIR/frontend $DEPLOY_DIR/infra/ec2-app/nginx"
     - scp "$ENV_FRONTEND" $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/frontend/.env
     - scp infra/ec2-app/docker-compose.yml $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/infra/ec2-app/docker-compose.yml
-    - scp infra/ec2-app/nginx/nginx.conf $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/infra/ec2-app/nginx/nginx.conf
+    - envsubst '${EC2_DATA_HOST}' < infra/ec2-app/nginx/nginx.conf > /tmp/nginx.conf
+    - scp /tmp/nginx.conf $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/infra/ec2-app/nginx/nginx.conf
     - ssh $EC2_USER@$EC2_APP_HOST "
         cd $DEPLOY_DIR/infra/ec2-app &&
         REGISTRY_URL=$REGISTRY_URL docker compose pull frontend &&
