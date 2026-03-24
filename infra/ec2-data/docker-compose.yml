@@ -167,8 +167,8 @@ services:
     container_name: birdybuddy-media-proxy
     ports:
       - "8554:8554"       # RTSP
-      - "8889:8889"       # WebRTC HTTP
-      - "8890:8890/udp"   # WebRTC UDP
+      - "8889:8889"       # WebRTC HTTP (WHEP)
+      - "8189:8189/udp"   # WebRTC ICE/UDP
     networks:
       - data-net
     restart: always
