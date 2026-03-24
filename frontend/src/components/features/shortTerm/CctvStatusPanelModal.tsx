@@ -7,36 +7,34 @@ import { dummyCctvLogs } from '../../../types/dummies';
 import { getCctvStream } from '../../../api/cctvService';
 import { useStream } from '../../../hooks/useStream';
 
-// 이 모달 페이지에서
 interface CctvModalProps {
   cctvId: number;
   onClose: () => void;
   videoElement?: React.ReactNode;
-  //로그 데이터도 추가해야 함.
 }
 
 const dummyLogs = dummyCctvLogs;
 const logs = dummyLogs;
 
 export function CctvStatusPanelModal({ cctvId, onClose }: CctvModalProps) {
-  // 모달이 열리는 순간에 훅을 호출함.
-  // const logs = useCctvLogs(cctvId);
   const streamTargetCctvId = 1;
-  const [streamUrl, setStreamUrl] = useState<string | null>(null);
+  const [hlsUrl, setHlsUrl] = useState<string | null>(null);
   const [streamInfoError, setStreamInfoError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
-  const { stream, isLoading, error } = useStream({ streamUrl });
+  const { isLoading, error } = useStream({ hlsUrl, videoRef });
 
   useEffect(() => {
     let isMounted = true;
 
-    setStreamUrl(null);
+    setHlsUrl(null);
     setStreamInfoError(null);
 
     getCctvStream(streamTargetCctvId)
       .then((resp) => {
         if (!isMounted) return;
-        setStreamUrl(resp.whepUrl);
+        // streamPath로 HLS URL 조합 (예: "1" → "/1/index.m3u8")
+        const origin = window.location.origin;
+        setHlsUrl(`${origin}/${resp.streamPath}/index.m3u8`);
       })
       .catch((err: unknown) => {
         if (!isMounted) return;
@@ -51,17 +49,6 @@ export function CctvStatusPanelModal({ cctvId, onClose }: CctvModalProps) {
       isMounted = false;
     };
   }, [cctvId, streamTargetCctvId]);
-
-  useEffect(() => {
-    if (!videoRef.current) return;
-    videoRef.current.srcObject = stream;
-
-    return () => {
-      if (videoRef.current) {
-        videoRef.current.srcObject = null;
-      }
-    };
-  }, [stream]);
 
   const playbackError = streamInfoError ?? error;
 
@@ -79,31 +66,29 @@ export function CctvStatusPanelModal({ cctvId, onClose }: CctvModalProps) {
           <div className="flex flex-1 flex-col bg-bg-tertiary rounded-sm py-2 px-4">
             <Title title="실시간 비디오" />
             <div className="flex flex-1 items-center justify-center">
-              {playbackError ? (
+              {playbackError && (
                 <div className="aspect-video flex items-center justify-center text-center text-sm text-white">
                   {playbackError}
                 </div>
-              ) : isLoading || streamUrl === null ? (
+              )}
+              {!playbackError && (isLoading || hlsUrl === null) && (
                 <div className="aspect-video flex items-center justify-center text-white">
                   Loading stream...
                 </div>
-              ) : (
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="aspect-video w-full rounded-sm bg-black object-contain"
-                />
               )}
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className={`aspect-video w-full rounded-sm bg-black object-contain ${playbackError || isLoading || hlsUrl === null ? 'hidden' : ''}`}
+              />
             </div>
           </div>
           {/* 로그 조회하는 영역 */}
           <div className="flex w-1/3 flex-col bg-bg-tertiary rounded-sm py-2 px-4 h-full min-h-0">
             <Title title="로그" />
-            {/* 스크롤 바로 통제되는 영역 */}
             <div className="w-full overflow-auto">
-              {/* 로그 카드 컴포넌트 설계 필요 */}
               {logs.map((log) => (
                 <CctvStatusPanelModalLogs key={`${log.cameraId}-${log.ingestId}`} log={log} />
               ))}
