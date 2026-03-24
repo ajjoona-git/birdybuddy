@@ -284,8 +284,8 @@ deploy-data-pipeline:
     - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
     - ssh $EC2_USER@$EC2_DATA_HOST "
         cd $DEPLOY_DIR/infra/ec2-data &&
-        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull data-pipeline &&
-        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose up -d --no-deps data-pipeline"
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull spark-batch &&
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose up -d --no-deps spark-batch spark-stream"
 
 # =================================================================
 # SETUP  EC2 초기 세팅 또는 .env 일괄 갱신 시 수동 실행
@@ -303,7 +303,7 @@ setup-env-data:
     - scp "$ENV_EC2_DATA"      $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/.env
     - ssh $EC2_USER@$EC2_DATA_HOST "cd $DEPLOY_DIR/infra/ec2-data &&
         REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST
-        docker compose up -d --no-deps mock-cctv mock-radar ai data-pipeline"
+        docker compose up -d --no-deps mock-cctv mock-radar ai spark-batch spark-stream"
 
 setup-env-app:
   extends: .deploy-app-template

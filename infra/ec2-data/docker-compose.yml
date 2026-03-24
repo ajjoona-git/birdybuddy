@@ -216,9 +216,9 @@ services:
     restart: always
 
   # ── Data Pipeline (Spark batch jobs) ─────────────────────────────
-  data-pipeline:
+  spark-batch:
     image: ${REGISTRY_URL}:data-pipeline
-    container_name: birdybuddy-data-pipeline
+    container_name: birdybuddy-spark-batch
     env_file: ../../data-pipeline/.env
     depends_on:
       kafka:
@@ -233,9 +233,9 @@ services:
       - data-net
     restart: always
 
-  cctv-ingest:
+  spark-stream:
     image: ${REGISTRY_URL}:data-pipeline
-    container_name: birdybuddy-cctv-ingest
+    container_name: birdybuddy-spark-stream
     env_file: ../../data-pipeline/.env
     command: ["python", "-m", "jobs.cctv_ingest"]
     depends_on:

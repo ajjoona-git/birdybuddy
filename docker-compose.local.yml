@@ -150,10 +150,10 @@ services:
       kafka:
         condition: service_healthy
 
-  data-pipeline:
+  spark-batch:
     build:
       context: ./data-pipeline
-    container_name: birdybuddy-data-pipeline
+    container_name: birdybuddy-spark-batch
     volumes:
       - ./data-pipeline:/app
     env_file:
@@ -162,10 +162,10 @@ services:
       kafka:
         condition: service_healthy
 
-  cctv-ingest:
+  spark-stream:
     build:
       context: ./data-pipeline
-    container_name: birdybuddy-cctv-ingest
+    container_name: birdybuddy-spark-stream
     command: ["python", "-m", "jobs.cctv_ingest"]
     volumes:
       - ./data-pipeline:/app
