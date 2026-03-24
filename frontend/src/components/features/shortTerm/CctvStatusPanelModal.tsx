@@ -66,23 +66,23 @@ export function CctvStatusPanelModal({ cctvId, onClose }: CctvModalProps) {
           <div className="flex flex-1 flex-col bg-bg-tertiary rounded-sm py-2 px-4">
             <Title title="실시간 비디오" />
             <div className="flex flex-1 items-center justify-center">
-              {playbackError ? (
+              {playbackError && (
                 <div className="aspect-video flex items-center justify-center text-center text-sm text-white">
                   {playbackError}
                 </div>
-              ) : isLoading || hlsUrl === null ? (
+              )}
+              {!playbackError && (isLoading || hlsUrl === null) && (
                 <div className="aspect-video flex items-center justify-center text-white">
                   Loading stream...
                 </div>
-              ) : (
-                <video
-                  ref={videoRef}
-                  autoPlay
-                  playsInline
-                  muted
-                  className="aspect-video w-full rounded-sm bg-black object-contain"
-                />
               )}
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className={`aspect-video w-full rounded-sm bg-black object-contain ${playbackError || isLoading || hlsUrl === null ? 'hidden' : ''}`}
+              />
             </div>
           </div>
           {/* 로그 조회하는 영역 */}
