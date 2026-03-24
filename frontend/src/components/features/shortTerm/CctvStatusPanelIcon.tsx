@@ -13,9 +13,14 @@ import type { Cctv } from '../../../types/cctv';
 interface CctvIconProps {
   cctv: Cctv;
   onClick: () => void;
+  isFlashing?: boolean;
 }
 
-export const CctvStatusPanelIcon = ({ cctv, onClick }: CctvIconProps) => {
+export const CctvStatusPanelIcon = ({
+  cctv,
+  onClick,
+  isFlashing = false,
+}: CctvIconProps) => {
   const { cctvId, mapX, mapY, headingDeg, fovDeg, ingestCount, totalCount } =
     cctv;
 
@@ -39,10 +44,14 @@ export const CctvStatusPanelIcon = ({ cctv, onClick }: CctvIconProps) => {
       {/* CCTV 아이콘 */}
       <div
         onClick={onClick}
-        className="absolute group flex size-5 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-red-700 text-xs font-bold text-white"
+        className={`group absolute flex size-5 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-red-700 text-xs font-bold text-white ${
+          isFlashing ? 'ring-opacity-60 animate-pulse ring-4 ring-red-400' : ''
+        }`}
       >
         {cctvId}
-        <div className='absolute hidden group-hover:flex text-text-secondary bg-bg-primary rounded-md p-1 left-8 whitespace-nowrap'>탐지횟수: {ingestCount} / 총개체수: {totalCount}</div>
+        <div className="text-text-secondary bg-bg-primary absolute left-8 hidden rounded-md p-1 whitespace-nowrap group-hover:flex">
+          탐지횟수: {ingestCount} / 총개체수: {totalCount}
+        </div>
       </div>
       {/* CCTV 탐지 영역 */}
       <div

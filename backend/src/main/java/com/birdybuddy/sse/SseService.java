@@ -1,7 +1,8 @@
 package com.birdybuddy.sse;
 
+import com.birdybuddy.domain.cctv.entity.CctvDetection;
 import com.birdybuddy.domain.cctv.entity.CctvFrameIngest;
-import com.birdybuddy.kafka.dto.VideoEventMessage;
+import com.birdybuddy.domain.cctv.service.CctvService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -20,6 +21,11 @@ public class SseService {
 
     private final Map<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
     private final AtomicLong idGenerator = new AtomicLong();
+    private final CctvService cctvService;
+
+    public SseService(CctvService cctvService) {
+        this.cctvService = cctvService;
+    }
 
     public SseEmitter subscribe() {
         Long id = idGenerator.incrementAndGet();
@@ -34,9 +40,8 @@ public class SseService {
         return emitter;
     }
 
-    public void pushCctvAlert(CctvFrameIngest ingest, List<VideoEventMessage.Detection> detections) {
-        // TODO: 응답 DTO로 변환 후 push
-        send("cctv-alert", ingest);
+    public void pushCctvAlert(CctvFrameIngest ingest, List<CctvDetection> detections) {
+        send("cctv-alert", cctvService.toLogResponse(ingest, detections));
     }
 
     public void pushRadarUpdate(Object data) {

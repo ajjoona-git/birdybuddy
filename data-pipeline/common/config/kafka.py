@@ -13,6 +13,10 @@ class KafkaConfig:
     BOOTSTRAP_SERVERS: str = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9094")
     RADAR_TOPIC: str = os.getenv("KAFKA_RADAR_TOPIC", "radar.raw")
     RADAR_TRANSFORMED_TOPIC: str = os.getenv("KAFKA_RADAR_TRANSFORMED_TOPIC", "radar.transformed")
+    DETECTION_TOPIC: str = os.getenv(
+        "KAFKA_DETECTION_TOPIC",
+        os.getenv("KAFKA_VIDEO_TOPIC", "bird.detection"),
+    )
     VIDEO_TOPIC: str = os.getenv("KAFKA_VIDEO_TOPIC", "video-events")
 
     # Consumer Group IDs

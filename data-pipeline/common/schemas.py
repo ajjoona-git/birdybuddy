@@ -9,6 +9,7 @@ from pyspark.sql.types import (
     IntegerType,
     DoubleType,
     StringType,
+    ArrayType,
 )
 
 
@@ -38,6 +39,7 @@ RADAR_RAW_SCHEMA = StructType([
 
 # ============================================================
 # 레이더 변환 데이터 스키마 (Kafka radar.transformed)
+# 레이더 변환 데이터 스키마 (Kafka radar.transformed)
 # 구면좌표 → 2D 평면좌표 변환 결과
 # raw 필드명과의 일관성을 위해 공통 컬럼명 유지
 # ============================================================
@@ -47,4 +49,22 @@ RADAR_TRANSFORMED_SCHEMA = StructType([
     StructField("x", DoubleType(), False),                   # 2D X 좌표 (m)
     StructField("y", DoubleType(), False),                   # 2D Y 좌표 (m)
     StructField("altitude", DoubleType(), True),             # 고도 (m)
+])
+
+
+# ============================================================
+# CCTV 이벤트 스키마 (Kafka bird.detection)
+# YOLO 서버가 조류 이벤트 발생 시 발행하는 메시지 구조
+# ============================================================
+VIDEO_EVENT_SCHEMA = StructType([
+    StructField("cam_id", IntegerType(), False),
+    StructField("timestamp", StringType(), False),           # ISO 8601 문자열
+    StructField("s3_path", StringType(), True),              # MinIO 경로
+    StructField("detections", ArrayType(StructType([
+        StructField("class_id", IntegerType(), True),        # 0 = bird
+        StructField("x_center", DoubleType(), True),         # 정규화 좌표 (0~1)
+        StructField("y_center", DoubleType(), True),
+        StructField("width", DoubleType(), True),
+        StructField("height", DoubleType(), True),
+    ])), True),
 ])

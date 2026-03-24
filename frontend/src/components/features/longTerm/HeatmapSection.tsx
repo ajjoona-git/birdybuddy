@@ -1,13 +1,53 @@
-import { Title } from "../../common/Title"
-import { HeatmapSectionArea } from "./HeatmapSectionArea"
+import type { DropdownMenu } from '../../../types/dropdown';
+import { useHeatmap } from '../../../hooks/useHeatmap';
+import { Title } from '../../common/Title';
+import { HeatmapSectionArea } from './HeatmapSectionArea';
+
+const periods = [
+  { id: 'YEAR', label: '연간' },
+  { id: 'MONTH', label: '월간' },
+  { id: 'DAY', label: '일간' },
+];
+
+const altitudes = [
+  { id: '1000', label: '1000' },
+  { id: '3000', label: '3000' },
+  { id: '5000', label: '5000' },
+];
 
 export const HeatmapSection = () => {
+  const { periodSelect, heightSelect } = useHeatmap();
+
+  const periodDropdown: DropdownMenu = {
+    items: periods,
+    onSelect: (item) => {
+      console.log('선택된 기간 : ' + item.label);
+      periodSelect(item.id);
+    },
+    placeholder: '기간',
+  };
+
+  const altitudeDropdown: DropdownMenu = {
+    items: altitudes,
+    onSelect: (item) => {
+      console.log('선택된 고도 : ' + item.label);
+      heightSelect(item.id);
+    },
+    placeholder: '고도',
+  };
+
   return (
-    <div className="flex flex-col gap-2 h-full w-full">
-          <Title title="히트맵" fontSize="text-xl" />
-          <div className="p-4 w-full flex justify-center items-center bg-[url(/maps/radarMap.png)] aspect-5/4 bg-cover">
-            <HeatmapSectionArea />
-          </div>
+    <div className="flex h-full min-h-0 w-full flex-col gap-2">
+      <Title
+        title="히트맵"
+        fontSize="text-xl"
+        dropdowns={[periodDropdown, altitudeDropdown]}
+      />
+      <div className="flex h-full w-full items-center justify-center p-2">
+        <div className="relative flex aspect-5/4 w-full items-center justify-center rounded-lg bg-[url(/maps/radarMap.png)] bg-cover">
+          <HeatmapSectionArea />
         </div>
-  )
-}
+      </div>
+    </div>
+  );
+};

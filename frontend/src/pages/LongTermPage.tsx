@@ -1,30 +1,29 @@
-import { AnalyticsSection } from "../components/features/longTerm/AnalyticsSection";
-import { BirdInfoSection } from "../components/features/longTerm/BirdInfoSection";
-import { CctvSection } from "../components/features/longTerm/CctvSection";
-import { HeatmapSection } from "../components/features/longTerm/HeatmapSection";
+import { AnalyticsSection } from '../components/features/longTerm/AnalyticsSection';
+import { BirdInfoSection } from '../components/features/longTerm/BirdInfoSection';
+import { CctvSection } from '../components/features/longTerm/CctvSection';
+import { HeatmapSection } from '../components/features/longTerm/HeatmapSection';
 
 const LongTermPage = () => {
   return (
-    <div className="grid lg:grid-cols-3 grid-cols-1 gap-4 h-full w-full p-4 border-border-primary min-h-0">
-      <div className="lg:col-span-2 grid md:grid-cols-2 grid-cols-1 gap-4 min-h-0">
-        <div className="md:col-span-2 p-4 h-full w-full bg-bg-secondary border border-border-primary rounded-lg min-h-0">
+    <div className="border-border-primary grid h-full min-h-0 w-full grid-cols-1 gap-4 p-4 lg:grid-cols-3">
+      <div className="grid h-full min-h-0 grid-cols-1 gap-4 lg:col-span-2 lg:grid-cols-2">
+        <div className="bg-bg-secondary border-border-primary h-full min-h-0 w-full rounded-lg border p-4 lg:col-span-2">
           <AnalyticsSection />
         </div>
 
-        <div className="p-4 h-full w-full bg-bg-secondary border border-border-primary rounded-lg min-h-0">
+        <div className="bg-bg-secondary border-border-primary h-full w-full rounded-lg border p-4">
           <HeatmapSection />
         </div>
-        <div className="p-4 bg-bg-secondary border border-border-primary rounded-lg min-h-0"> 
+        <div className="bg-bg-secondary border-border-primary min-h-0 rounded-lg border p-4">
           <CctvSection />
         </div>
       </div>
 
-      <div className="lg:col-span-1 p-4 bg-bg-secondary border border-border-primary rounded-lg min-h-0 flex flex-col">
-        <BirdInfoSection month={2}/>
+      <div className="bg-bg-secondary border-border-primary flex min-h-0 flex-col rounded-lg border p-4 lg:col-span-1">
+        <BirdInfoSection month={2} />
       </div>
-
     </div>
-  )
-}
+  );
+};
 
 export default LongTermPage;

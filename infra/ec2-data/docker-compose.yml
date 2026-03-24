@@ -167,8 +167,10 @@ services:
     container_name: birdybuddy-media-proxy
     ports:
       - "8554:8554"       # RTSP
-      - "8889:8889"       # WebRTC HTTP
-      - "8890:8890/udp"   # WebRTC UDP
+      - "8889:8889"       # WebRTC HTTP (WHEP)
+      - "8189:8189/udp"   # WebRTC ICE/UDP
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
     networks:
       - data-net
     restart: always
@@ -216,10 +218,28 @@ services:
     restart: always
 
   # ── Data Pipeline (Spark batch jobs) ─────────────────────────────
-  data-pipeline:
+  spark-batch:
     image: ${REGISTRY_URL}:data-pipeline
-    container_name: birdybuddy-data-pipeline
+    container_name: birdybuddy-spark-batch
     env_file: ../../data-pipeline/.env
+    depends_on:
+      kafka:
+        condition: service_healthy
+      namenode:
+        condition: service_healthy
+      datanode:
+        condition: service_healthy
+      spark-master:
+        condition: service_started
+    networks:
+      - data-net
+    restart: always
+
+  spark-stream:
+    image: ${REGISTRY_URL}:data-pipeline
+    container_name: birdybuddy-spark-stream
+    env_file: ../../data-pipeline/.env
+    command: ["python", "-m", "jobs.cctv_ingest"]
     depends_on:
       kafka:
         condition: service_healthy

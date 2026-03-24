@@ -1,0 +1,86 @@
+// useGraphData.ts
+import { useState, useEffect, useCallback } from 'react';
+import type { MergedGraphData, GraphResponse } from '../types/graph';
+import { getCctvTrends } from '../api/cctvService';
+import { getRadarTrends } from '../api/radarService';
+
+type Granularity = 'HOUR' | 'DAY' | 'MONTH' | 'YEAR';
+
+interface UseGraphDataReturn {
+  data: MergedGraphData[];
+  isLoading: boolean;
+  error: Error | null;
+  granularity: Granularity;
+  setGranularity: (granularity: Granularity) => void;
+  refetch: () => void;
+}
+
+const mergeGraphData = (
+  cctvResponse: GraphResponse | null,
+  radarResponse: GraphResponse | null,
+): MergedGraphData[] => {
+  const mergeMap = new Map<string, MergedGraphData>();
+
+  cctvResponse?.data.forEach(({ key, label, count }) => {
+    mergeMap.set(key, { key, label, cctv: count });
+  });
+
+  radarResponse?.data.forEach(({ key, label, count }) => {
+    const existing = mergeMap.get(key);
+    if (existing) {
+      existing.radar = count;
+    } else {
+      mergeMap.set(key, { key, label, radar: count });
+    }
+  });
+
+  return Array.from(mergeMap.values()).sort((a, b) =>
+    a.key.localeCompare(b.key),
+  );
+};
+
+export const useGraphData = (): UseGraphDataReturn => {
+  const [granularity, setGranularity] = useState<Granularity>('MONTH');
+  const [data, setData] = useState<MergedGraphData[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<Error | null>(null);
+
+  const fetchData = useCallback(async () => {
+    setIsLoading(true);
+    setError(null);
+
+    const [cctvResult, radarResult] = await Promise.allSettled([
+      getCctvTrends(granularity),
+      getRadarTrends(granularity),
+    ]);
+
+    const cctvResponse =
+      cctvResult.status === 'fulfilled' ? cctvResult.value : null;
+    const radarResponse =
+      radarResult.status === 'fulfilled' ? radarResult.value : null;
+
+    if (!cctvResponse && !radarResponse) {
+      const cctvError =
+        cctvResult.status === 'rejected' ? cctvResult.reason : null;
+      setError(cctvError ?? new Error('데이터를 불러오지 못했습니다.'));
+      setIsLoading(false);
+      return;
+    }
+
+    setData(mergeGraphData(cctvResponse, radarResponse));
+    setIsLoading(false);
+  }, [granularity]);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
+  return {
+    data,
+    isLoading,
+    error,
+    granularity,
+    setGranularity,
+    refetch: fetchData,
+  };
+};
