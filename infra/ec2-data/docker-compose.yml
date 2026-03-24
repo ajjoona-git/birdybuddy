@@ -169,6 +169,8 @@ services:
       - "8554:8554"       # RTSP
       - "8889:8889"       # WebRTC HTTP (WHEP)
       - "8189:8189/udp"   # WebRTC ICE/UDP
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
     networks:
       - data-net
     restart: always
