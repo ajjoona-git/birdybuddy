@@ -343,22 +343,10 @@ augment-radar-data:
     YEARS: "3"
     CSV_PATH: "/home/ubuntu/birdybuddy/mock-radar/radar.csv"
   script:
-    # 1. 사전 조건 확인
     - echo "=== 레이더 데이터 증강 시작 ==="
-    - echo "기간: ${YEARS}년 (~ ${END_DATE})"
-    - ssh $EC2_USER@$EC2_DATA_HOST "test -f $CSV_PATH && echo 'CSV 파일 확인 완료' || (echo 'ERROR: radar.csv 파일이 없습니다' && exit 1)"
-    # 2. HDFS 디렉토리 초기화
-    - ssh $EC2_USER@$EC2_DATA_HOST "
-        docker exec birdybuddy-namenode hdfs dfs -mkdir -p /data/radar/raw &&
-        docker exec birdybuddy-namenode hdfs dfs -chmod -R 777 /data/radar"
-    # 3. 증강 작업 실행
-    - ssh $EC2_USER@$EC2_DATA_HOST "
-        docker exec birdybuddy-spark-batch python -m jobs.radar_augment
-          --csv /data/radar.csv
-          --hdfs
-          --end-date $END_DATE
-          --years $YEARS"
-    # 4. 결과 확인
-    - ssh $EC2_USER@$EC2_DATA_HOST "
-        docker exec birdybuddy-namenode hdfs dfs -ls /data/radar/raw | head -20"
+    - echo "기간 ${YEARS}년 (~ ${END_DATE})"
+    - ssh $EC2_USER@$EC2_DATA_HOST "test -f $CSV_PATH && echo 'CSV 파일 확인 완료' || (echo 'ERROR radar.csv 파일이 없습니다' && exit 1)"
+    - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-namenode hdfs dfs -mkdir -p /data/radar/raw && docker exec birdybuddy-namenode hdfs dfs -chmod -R 777 /data/radar"
+    - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-spark-batch python -m jobs.radar_augment --csv /data/radar.csv --hdfs --end-date $END_DATE --years $YEARS"
+    - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-namenode hdfs dfs -ls /data/radar/raw | head -20"
     - echo "=== 증강 완료 ==="
