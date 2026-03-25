@@ -25,7 +25,8 @@ const Header = () => {
       <span className="text-text-tertiary text-sm">
         {formattedTime} | 날씨: {statusInfo?.weather ?? '-'} | 기온:{' '}
         {statusInfo?.temp ?? '-'}℃ | 풍속:
-        {statusInfo?.wind ?? '-'}m/s
+        {statusInfo?.windSpeed ?? '-'}m/s | 풍향:{' '}
+        {statusInfo?.windDirection ?? '-'}
       </span>
     </header>
   );

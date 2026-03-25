@@ -8,7 +8,8 @@ export const getStatusInfo = async (): Promise<StatusResponse> => {
   return {
     serverTime: data.serverTime ?? '', //server가 null이 아닌 이유: 전역에서 사용되는 핵심 기능이라 없으면 안됨. -> 못받으면 터트려야 함
     temp: data.temp ?? null,
-    wind: data.wind ?? null,
+    windSpeed: data.windSpeed ?? null,
+    windDirection: data.windDirection ?? null,
     weather: data.weather ?? null,
   };
 };
