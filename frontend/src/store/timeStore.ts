@@ -8,9 +8,9 @@ interface TimeStore {
   baseServerTime: Date | null;
   baseLocalTime: number | null;
   statusInfo: {
-    temp: number;
-    wind: number;
-    weather: string;
+    temp: number | null;
+    wind: number | null;
+    weather: string | null;
   } | null;
   fetchServerTime: () => Promise<void>;
   tick: () => void;

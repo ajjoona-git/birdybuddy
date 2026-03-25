@@ -1,6 +1,6 @@
 export interface StatusResponse {
- serverTime: string;
- temp: number;
- wind: number;
- weather: string;
+  serverTime: string;
+  temp: number | null;
+  wind: number | null;
+  weather: string | null;
 }
