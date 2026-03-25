@@ -222,6 +222,8 @@ services:
     image: ${REGISTRY_URL}:data-pipeline
     container_name: birdybuddy-spark-batch
     env_file: ../../data-pipeline/.env
+    volumes:
+      - /home/ubuntu/birdybuddy/mock-radar/radar.csv:/data/radar.csv:ro
     depends_on:
       kafka:
         condition: service_healthy
