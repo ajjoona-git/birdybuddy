@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(find C:/Users/SSAFY/Desktop/S14P21A206 -name *.gitlab-ci* -o -name .gitlab-ci.yml)"
-    ]
-  }
-}
