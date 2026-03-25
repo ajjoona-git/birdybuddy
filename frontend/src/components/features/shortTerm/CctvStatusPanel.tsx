@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { CctvStatusPanelIcon } from './CctvStatusPanelIcon';
 import { CctvStatusPanelModal } from './CctvStatusPanelModal';
-import { dummyCctvList } from '../../../types/dummies';
 import type { Cctv } from '../../../types/cctv';
 import { useAlertStore } from '../../../store/alertStore';
+import { useCctvMapStore } from '../../../store/cctvMapStore';
 
-const CctvList: Cctv[] = dummyCctvList;
+// const CctvList: Cctv[] = dummyCctvList;
 
 export const CctvStatusPanel = () => {
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -13,6 +13,18 @@ export const CctvStatusPanel = () => {
   const stopFlash = useAlertStore((state) => state.stopFlash);
   const [now, setNow] = useState(Date.now());
 
+  const cctvList = useCctvMapStore((state) => state.cctvList);
+  const isInitialized = useCctvMapStore((state) => state.isInitialized);
+  const fetchCctvMap = useCctvMapStore((state) => state.fetchCctvMap);
+
+  // 첫 마운트 시 한 번만 API 호출
+  useEffect(() => {
+    if (!isInitialized) {
+      fetchCctvMap();
+    }
+  }, [isInitialized, fetchCctvMap]);
+
+  // 1초마다 현재 시간 업데이트 (깜빡임 체크용)
   useEffect(() => {
     const interval = setInterval(() => {
       setNow(Date.now());
@@ -34,7 +46,7 @@ export const CctvStatusPanel = () => {
           alt="CCTV-MAP"
         />
 
-        {CctvList.map((cctv) => (
+        {cctvList.map((cctv: Cctv) => (
           <CctvStatusPanelIcon
             key={cctv.cctvId}
             cctv={cctv}

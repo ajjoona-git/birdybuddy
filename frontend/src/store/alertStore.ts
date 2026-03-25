@@ -20,6 +20,12 @@ export const useAlertStore = create<AlertState>((set, get) => ({
   flashUntil: {},
 
   showAlert: (cameraId: number) => {
+    if (!Number.isInteger(cameraId) || cameraId <= 0 || cameraId > 4) {
+      // 어라 Id<4 이거하드코딩괜찮?
+      console.warn('[AlertStore] 유효하지 않은 cameraId:', cameraId);
+      return;
+    }
+
     set({
       isVisible: true,
       cameraId,
