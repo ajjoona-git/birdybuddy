@@ -80,6 +80,8 @@ export class SseService {
 
     this.eventSource.onerror = (error) => {
       console.error('[SSE Service] 연결 오류:', error);
+      this.eventSource?.close();
+      this.eventSource = null;
       this.handlers?.onError?.(error);
       this._scheduleRetry();
     };
@@ -94,6 +96,11 @@ export class SseService {
         `[SSE Service] 최대 재시도 횟수(${MAX_RETRY_COUNT}회) 초과. 재연결 중단.`,
       );
       return;
+    }
+
+    if (this.retryTimer !== null) {
+      clearTimeout(this.retryTimer);
+      this.retryTimer = null;
     }
 
     const delay = RETRY_BASE_DELAY_MS * 2 ** this.retryCount; // 지수 백오프: 1s, 2s, 4s, 8s, 16s
