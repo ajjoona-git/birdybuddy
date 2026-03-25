@@ -138,13 +138,13 @@ def run_coordinate_transformer(spark: SparkSession):
         .start()
     )
 
-    print(f"RadarCoordinateTransformer 시작")
+    print("RadarCoordinateTransformer 시작")
     print(f"  - Input: {kafka_config.BOOTSTRAP_SERVERS}/{kafka_config.RADAR_TOPIC}")
     print(f"  - Output: {kafka_config.BOOTSTRAP_SERVERS}/{kafka_config.RADAR_TRANSFORMED_TOPIC}")
     print(f"  - Checkpoint: {checkpoint_path}")
     print(f"  - Trigger: {TRIGGER_INTERVAL}")
     print(f"  - Watermark: {WATERMARK_DELAY}")
-    print(f"  - 변환: 구면좌표(azimuth, elevation, range) → 2D(x, y)")
+    print("  - 변환: 구면좌표(azimuth, elevation, range) → 2D(x, y)")
 
     # 스트림 종료까지 대기
     query.awaitTermination()
