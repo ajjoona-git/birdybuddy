@@ -177,6 +177,19 @@ services:
       kafka:
         condition: service_healthy
 
+  spark-radar-stream:
+    build:
+      context: ./data-pipeline
+    container_name: birdybuddy-spark-radar-stream
+    command: ["python", "-m", "radar.streaming.coordinate_transformer"]
+    volumes:
+      - ./data-pipeline:/app
+    env_file:
+      - ./data-pipeline/.env
+    depends_on:
+      kafka:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   minio_data:

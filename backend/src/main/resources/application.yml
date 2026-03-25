@@ -29,6 +29,7 @@ spring:
 app:
   kafka:
     detection-topic: ${KAFKA_DETECTION_TOPIC:bird.detection}
+    radar-transformed-topic: ${KAFKA_RADAR_TRANSFORMED_TOPIC:radar.transformed}
 
 server:
   port: 8080
