@@ -317,3 +317,22 @@ setup-env-app:
     - ssh $EC2_USER@$EC2_APP_HOST "cd $DEPLOY_DIR/infra/ec2-app &&
         REGISTRY_URL=$REGISTRY_URL
         docker compose up -d --no-deps backend frontend"
+
+# =================================================================
+# DATA AUGMENTATION  레이더 데이터 3년치 증강 (일회성 수동 실행)
+# =================================================================
+augment-radar-data:
+  extends: .deploy-data-template
+  when: manual
+  timeout: 12h
+  variables:
+    END_DATE: "2026-03-26"
+    YEARS: "3"
+    CSV_PATH: "/home/ubuntu/birdybuddy/mock-radar/radar.csv"
+  script:
+    - echo "=== 레이더 데이터 증강 시작 ==="
+    - ssh $EC2_USER@$EC2_DATA_HOST "test -f $CSV_PATH && echo 'CSV 확인 완료' || (echo 'ERROR: radar.csv 없음' && exit 1)"
+    - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-namenode hdfs dfs -mkdir -p /data/radar/raw && docker exec birdybuddy-namenode hdfs dfs -chmod -R 777 /data/radar"
+    - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-spark-batch python -m jobs.radar_augment --csv /data/radar.csv --hdfs --end-date $END_DATE --years $YEARS"
+    - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-namenode hdfs dfs -ls /data/radar/raw | head -20"
+    - echo "=== 증강 완료 ==="

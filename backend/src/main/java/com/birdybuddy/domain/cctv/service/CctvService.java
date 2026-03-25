@@ -5,7 +5,7 @@ import com.birdybuddy.domain.airport.entity.Airport;
 import com.birdybuddy.domain.airport.entity.Camera;
 import com.birdybuddy.domain.airport.repository.AirportRepository;
 import com.birdybuddy.domain.airport.repository.CameraRepository;
-import com.birdybuddy.domain.cctv.dto.CctvAngleResponse;
+import com.birdybuddy.domain.cctv.dto.AngleInsightResponse;
 import com.birdybuddy.domain.cctv.dto.CctvDetectionResponse;
 import com.birdybuddy.domain.cctv.dto.CctvLogResponse;
 import com.birdybuddy.domain.cctv.dto.CctvMapItemResponse;
@@ -15,6 +15,7 @@ import com.birdybuddy.domain.cctv.dto.CctvTrendsResponse;
 import com.birdybuddy.domain.cctv.dto.TrendRangeResponse;
 import com.birdybuddy.domain.cctv.entity.CctvDetection;
 import com.birdybuddy.domain.cctv.entity.CctvFrameIngest;
+import com.birdybuddy.domain.cctv.repository.AngleInsightRepository;
 import com.birdybuddy.domain.cctv.repository.CctvDetectionRepository;
 import com.birdybuddy.domain.cctv.repository.CctvFrameIngestRepository;
 import lombok.RequiredArgsConstructor;
@@ -58,11 +59,12 @@ public class CctvService {
     private static final DateTimeFormatter HOUR_LABEL_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
 
     private final CctvFrameIngestRepository ingestRepository;
-    private final CctvDetectionRepository detectionRepository;
-    private final CameraRepository cameraRepository;
-    private final AirportRepository airportRepository;
-    private final StorageService storageService;
-    private final JdbcTemplate jdbcTemplate;
+    private final CctvDetectionRepository   detectionRepository;
+    private final CameraRepository          cameraRepository;
+    private final AirportRepository         airportRepository;
+    private final StorageService            storageService;
+    private final JdbcTemplate              jdbcTemplate;
+    private final AngleInsightRepository    angleInsightRepository;
 
     public List<CctvLogResponse> getLogs(Integer cctvId, int limit) {
         int safeLimit = Math.max(1, Math.min(limit, MAX_LOG_LIMIT));
@@ -136,25 +138,11 @@ public class CctvService {
         };
     }
 
-    public List<CctvAngleResponse> getAngle() {
-        return loadOrDefault(
-                "angle_insight",
-                () -> jdbcTemplate.query(
-                        """
-                        select camera_id, total_frames, bird_count, offset_x, offset_y
-                        from angle_insight
-                        order by camera_id asc
-                        """,
-                        (rs, rowNum) -> new CctvAngleResponse(
-                                rs.getInt("camera_id"),
-                                rs.getInt("total_frames"),
-                                rs.getInt("bird_count"),
-                                getNullableDouble(rs, "offset_x"),
-                                getNullableDouble(rs, "offset_y")
-                        )
-                ),
-                List.of()
-        );
+    public List<AngleInsightResponse> getAngle() {
+        return angleInsightRepository.findAll()
+                .stream()
+                .map(AngleInsightResponse::new)
+                .toList();
     }
 
     public CctvLogResponse toLogResponse(CctvFrameIngest ingest, List<CctvDetection> detections) {
