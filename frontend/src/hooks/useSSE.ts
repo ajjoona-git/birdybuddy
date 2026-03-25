@@ -4,10 +4,12 @@ import { useAlertStore } from '../store/alertStore';
 import { sseService } from '../api/sseService';
 import type { RadarBirdResponse } from '../types/radar';
 import type { CctvLogResponse } from '../types/cctv';
+import { useCctvLogStore } from '../store/cctvStore';
 
 export function useSSE() {
   const setBirds = useBirdStore((state) => state.setBirds);
   const showAlert = useAlertStore((state) => state.showAlert);
+  const addLog = useCctvLogStore((state) => state.addLog);
   const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
@@ -18,6 +20,7 @@ export function useSSE() {
       onCctvAlert: (data: CctvLogResponse) => {
         console.log('cctv-alert 수신:', data);
         showAlert(data.cameraId);
+        addLog(data.cameraId, data);
       },
       onOpen: () => {
         setIsConnected(true); // 실제 연결 성공 시점에 true
