@@ -26,6 +26,8 @@ frontend/*.local
 # =============================================================================
 # Backend (Spring Boot / Gradle)
 # =============================================================================
+/.gradle/
+/.gradle-*/
 backend/.gradle/
 backend/.gradle-user-home/
 backend/bin/
@@ -118,6 +120,7 @@ out/
 logs/
 tmp/
 temp/
+/.tmp-origin-dev/
 **/.codex-*
 
 
