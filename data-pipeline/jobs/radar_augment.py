@@ -405,7 +405,7 @@ def run(
     """
     start_date = end_date - timedelta(days=365 * years)
 
-    print(f"레이더 데이터 증강 시작...")
+    print("레이더 데이터 증강 시작...")
     print(f"  원본 파일: {csv_path}")
     print(f"  기간: {start_date.strftime('%Y-%m-%d')} ~ {end_date.strftime('%Y-%m-%d')} ({years}년)")
 
