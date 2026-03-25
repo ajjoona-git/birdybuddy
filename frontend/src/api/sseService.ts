@@ -98,6 +98,7 @@ export class SseService {
       return;
     }
 
+    // 기존 타이머가 있으면 제거
     if (this.retryTimer !== null) {
       clearTimeout(this.retryTimer);
       this.retryTimer = null;
