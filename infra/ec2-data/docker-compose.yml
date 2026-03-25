@@ -168,7 +168,6 @@ services:
     ports:
       - "8554:8554"       # RTSP
       - "8888:8888"       # HLS
-      - "8889:8889"       # WebRTC HTTP (WHEP)
     volumes:
       - ./mediamtx.yml:/mediamtx.yml:ro
     networks:

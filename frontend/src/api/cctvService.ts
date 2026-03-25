@@ -27,7 +27,7 @@ export const getCctvLogs = async (
   return resp.data;
 };
 
-// 실시간 페이지 - cctv WebRTC stream 정보 가져오기
+// 실시간 페이지 - cctv stream 정보 가져오기
 export const getCctvStream = async (
   cctvId: number | string,
 ): Promise<CctvWebRtcResponse> => {
