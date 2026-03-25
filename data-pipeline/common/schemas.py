@@ -14,7 +14,7 @@ from pyspark.sql.types import (
 
 
 # ============================================================
-# 레이더 원시 데이터 스키마 (Kafka radar.raw)
+# 레이더 원시 데이터 스키마 (Kafka radar.events)
 # mock_radar.py 발행 메시지와 동일한 필드명 유지
 # ============================================================
 RADAR_RAW_SCHEMA = StructType([
@@ -38,7 +38,6 @@ RADAR_RAW_SCHEMA = StructType([
 
 
 # ============================================================
-# 레이더 변환 데이터 스키마 (Kafka radar.transformed)
 # 레이더 변환 데이터 스키마 (Kafka radar.transformed)
 # 구면좌표 → 2D 평면좌표 변환 결과
 # raw 필드명과의 일관성을 위해 공통 컬럼명 유지
