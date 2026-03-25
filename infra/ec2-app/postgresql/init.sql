@@ -148,10 +148,11 @@ CREATE TABLE IF NOT EXISTS line_chart_hour (
 CREATE TABLE IF NOT EXISTS angle_insight (
     id           SERIAL PRIMARY KEY,
     camera_id    INT REFERENCES camera(camera_id),
-    ingest_count INT NOT NULL DEFAULT 0,  -- 7일 내 새(class_id=0) 감지 수
-    total_count  INT NOT NULL DEFAULT 0,  -- 7일 내 전체 감지 객체 수
-    offset_x     FLOAT,                   -- 새 바운딩박스 x 중심 평균 - 0.5 (-0.5 ~ 0.5)
-    offset_y     FLOAT                    -- 새 바운딩박스 y 중심 평균 - 0.5 (-0.5 ~ 0.5)
+    total_frames INT NOT NULL DEFAULT 0,  -- 수집된 총 프레임 수
+    bird_count   INT NOT NULL DEFAULT 0,  -- 감지된 총 조류 객체 수
+    offset_x     FLOAT,                   -- 앵글 중심 대비 x 오프셋 (%)
+    offset_y     FLOAT,                   -- 앵글 중심 대비 y 오프셋 (%)
+    created_at   TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
 -- 장기 리포트 (일별 이벤트 레벨별 집계)
