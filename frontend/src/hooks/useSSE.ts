@@ -1,45 +1,47 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useBirdStore } from '../store/radarStore';
 import { useAlertStore } from '../store/alertStore';
+import { sseService } from '../api/sseService';
 import type { RadarBirdResponse } from '../types/radar';
 import type { CctvLogResponse } from '../types/cctv';
 
-export function useSSE(endpoint: string) {
+export function useSSE() {
   const setBirds = useBirdStore((state) => state.setBirds);
   const showAlert = useAlertStore((state) => state.showAlert);
+  const [isConnected, setIsConnected] = useState(false);
 
   useEffect(() => {
-    const eventSource = new EventSource(endpoint);
-    console.log('[SSE] 연결 시작:', endpoint);
-
-    eventSource.addEventListener('radar-update', (event) => {
-      const data: RadarBirdResponse = JSON.parse(event.data);
-      setBirds(data.birds);
+    sseService.connect({
+      onRadarUpdate: (data: RadarBirdResponse) => {
+        setBirds(data.birds);
+      },
+      onCctvAlert: (data: CctvLogResponse) => {
+        console.log('cctv-alert 수신:', data);
+        showAlert(data.cameraId);
+      },
+      onOpen: () => {
+        setIsConnected(true); // 실제 연결 성공 시점에 true
+      },
+      onError: (error: Event) => {
+        console.error('SSE 오류:', error);
+        setIsConnected(false); // 오류 시 false, 재연결은 서비스가 담당
+      },
     });
 
-    eventSource.addEventListener('cctv-alert', (event) => {
-      const data: CctvLogResponse = JSON.parse(event.data);
-      console.log('cctv-alert 수신:', data);
-      showAlert(data.cameraId);
-    });
-
-    eventSource.onerror = (error) => {
-      console.error('SSE 오류:', error);
-      eventSource.close();
-    };
-
-    // 개발 편의를 위한 임시 테스트 함수 (dev only)
     if (import.meta.env.MODE === 'development') {
-      // @ts-ignore
-      window.triggerCctvAlert = (cameraId: number) => {
+      (
+        window as Window & { triggerCctvAlert?: (cameraId: number) => void }
+      ).triggerCctvAlert = (cameraId: number) => {
         showAlert(cameraId);
         console.log('[DEV] triggerCctvAlert 호출:', cameraId);
       };
     }
 
     return () => {
-      console.log('[SSE] 연결 종료:', endpoint);
-      eventSource.close();
+      sseService.disconnect();
+      setIsConnected(false);
     };
-  }, [endpoint, setBirds, showAlert]);
+  }, [setBirds, showAlert]);
+
+  return { isConnected };
 }
