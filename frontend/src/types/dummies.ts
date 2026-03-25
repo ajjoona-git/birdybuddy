@@ -28,7 +28,8 @@ export const dummyCctvReport: CctvReport[] = [
 export const dummyStatus: StatusResponse = {
   serverTime: '2026-03-20T14:30:00',
   temp: 22.5,
-  wind: 3.2,
+  windSpeed: 3.2,
+  windDirection: '북북서',
   weather: '맑음',
 };
 

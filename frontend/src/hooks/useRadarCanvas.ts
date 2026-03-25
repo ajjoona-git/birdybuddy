@@ -8,6 +8,29 @@ export function useRadarCanvas(birds: RadarBirdData[]) {
   birdsRef.current = birds;
   const angleRef = useRef(0); // 레이더 회전 각도
 
+  // 조류 데이터 그리기 함수
+  const drawBirds = (
+    ctx: CanvasRenderingContext2D,
+    centerX: number,
+    centerY: number,
+    radius: number,
+  ) => {
+    birdsRef.current.forEach((bird) => {
+      // -1~1변환 & 고도별 색 적용
+      const posX = centerX + bird.x * radius;
+      const posY = centerY + bird.y * radius;
+      const color = getAltitudeColor(bird.z);
+
+      ctx.beginPath();
+      ctx.arc(posX, posY, 6, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = color;
+      ctx.fill();
+      ctx.shadowBlur = 0; // 다른 그리기에 영향 주지 않도록 초기화
+    });
+  };
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -69,20 +92,7 @@ export function useRadarCanvas(birds: RadarBirdData[]) {
       ctx.stroke();
 
       // 4. 조류 데이터 그리기 (점)
-      birdsRef.current.forEach((bird) => {
-        // -1~1변환 & 고도별 색 적용
-        const posX = centerX + bird.x * radius;
-        const posY = centerY + bird.y * radius;
-        const color = getAltitudeColor(bird.z);
-
-        ctx.beginPath();
-        ctx.arc(posX, posY, 6, 0, Math.PI * 2);
-        ctx.fillStyle = color;
-        ctx.shadowBlur = 10;
-        ctx.shadowColor = color;
-        ctx.fill();
-        ctx.shadowBlur = 0; // 다른 그리기에 영향 주지 않도록 초기화
-      });
+      drawBirds(ctx, centerX, centerY, radius);
 
       requestAnimationFrame(render);
     };

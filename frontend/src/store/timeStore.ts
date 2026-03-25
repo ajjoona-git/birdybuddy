@@ -8,9 +8,10 @@ interface TimeStore {
   baseServerTime: Date | null;
   baseLocalTime: number | null;
   statusInfo: {
-    temp: number;
-    wind: number;
-    weather: string;
+    temp: number | null;
+    windSpeed: number | null;
+    windDirection: string | null;
+    weather: string | null;
   } | null;
   fetchServerTime: () => Promise<void>;
   tick: () => void;
@@ -31,7 +32,8 @@ export const useTimeStore = create<TimeStore>((set, get) => ({
       baseLocalTime: Date.now(),
       statusInfo: {
         temp: data.temp,
-        wind: data.wind,
+        windSpeed: data.windSpeed,
+        windDirection: data.windDirection,
         weather: data.weather,
       },
     });

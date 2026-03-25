@@ -16,7 +16,6 @@ services:
     container_name: birdybuddy-kafka
     hostname: kafka
     ports:
-      - "9092:9092"   # 내부(컨테이너 간) 통신
       - "9094:9094"   # 외부(EC2 간 접근)
     environment:
       # KRaft 모드 (Kafka 4.x 전용)
@@ -135,7 +134,6 @@ services:
     hostname: spark-master
     ports:
       - "8080:8080"   # Spark Master Web UI
-      - "7077:7077"   # Spark Master RPC
     environment:
       - SPARK_MASTER_HOST=spark-master
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master"]
@@ -153,6 +151,8 @@ services:
       - SPARK_MASTER_URL=spark://spark-master:7077
       - SPARK_WORKER_WEBUI_PORT=8081
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
+    volumes:
+      - /home/ubuntu/birdybuddy/mock-radar/radar.csv:/data/radar.csv:ro
     networks:
       - data-net
     restart: always
@@ -161,16 +161,12 @@ services:
         limits:
           memory: 3G
 
-  # ── Media Proxy (MediaMTX / RTSP→WebRTC) ─────────────────────────
+  # ── Media Proxy (MediaMTX / RTSP→HLS) ───────────────────────────
   media-proxy:
     image: bluenviron/mediamtx:1.16.3
     container_name: birdybuddy-media-proxy
     ports:
-      - "8554:8554"       # RTSP
       - "8888:8888"       # HLS
-      - "8889:8889"       # WebRTC HTTP (WHEP)
-    volumes:
-      - ./mediamtx.yml:/mediamtx.yml:ro
     networks:
       - data-net
     restart: always
@@ -222,6 +218,8 @@ services:
     image: ${REGISTRY_URL}:data-pipeline
     container_name: birdybuddy-spark-batch
     env_file: ../../data-pipeline/.env
+    volumes:
+      - /home/ubuntu/birdybuddy/mock-radar/radar.csv:/data/radar.csv:ro
     depends_on:
       kafka:
         condition: service_healthy

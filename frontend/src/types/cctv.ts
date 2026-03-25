@@ -50,5 +50,4 @@ export interface CctvWebRtcResponse {
   cameraName: string | null;
   streamPath: string;
   sourceStreamUrl: string | null;
-  whepUrl: string;
 }
