@@ -14,6 +14,9 @@ axiosInstance.interceptors.response.use(
     const apiResponse: APIResponse<unknown> = response.data;
 
     if (!apiResponse.success) {
+      console.log(
+        `🅰️[API Response] ${response.status} | ${response.config.url}`,
+      );
       return Promise.reject(new Error(apiResponse.message));
     }
 
@@ -21,7 +24,20 @@ axiosInstance.interceptors.response.use(
     return response;
   },
   (error) => {
-    console.error('API 오류:', error.response?.status, error.message);
+    console.error('🅰️API 오류:', error.response?.status, error.message);
+    return Promise.reject(error);
+  },
+);
+
+//디버깅용 요청 인터셉터
+axiosInstance.interceptors.request.use(
+  (config) => {
+    const fullUrl = `${config.baseURL || ''}${config.url || ''}`;
+    console.log(`🅰️[API Request] ${config.method?.toUpperCase()} | ${fullUrl}`);
+    return config;
+  },
+  (error) => {
+    console.error('🅰️[Request Error]', error);
     return Promise.reject(error);
   },
 );
