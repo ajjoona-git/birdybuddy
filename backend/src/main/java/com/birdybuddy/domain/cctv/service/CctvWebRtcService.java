@@ -4,7 +4,6 @@ import com.birdybuddy.domain.airport.entity.Camera;
 import com.birdybuddy.domain.airport.repository.CameraRepository;
 import com.birdybuddy.domain.cctv.dto.CctvWebRtcResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -12,7 +11,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.net.URI;
 import java.net.URISyntaxException;
 
-import static org.springframework.http.HttpStatus.INTERNAL_SERVER_ERROR;
 import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 @Service
@@ -21,9 +19,6 @@ import static org.springframework.http.HttpStatus.NOT_FOUND;
 public class CctvWebRtcService {
 
     private final CameraRepository cameraRepository;
-
-    @Value("${app.media-proxy.public-whep-base-url}")
-    private String mediaProxyPublicWhepBaseUrl;
 
     public CctvWebRtcResponse getStream(Integer cctvId) {
         Camera camera = cameraRepository.findById(cctvId)
@@ -35,8 +30,7 @@ public class CctvWebRtcService {
                 camera.getCameraId(),
                 camera.getName(),
                 streamPath,
-                camera.getStreamUrl(),
-                buildWhepUrl(streamPath)
+                camera.getStreamUrl()
         );
     }
 
@@ -56,18 +50,6 @@ public class CctvWebRtcService {
         }
 
         return trimSlashes(sourceStreamUrl);
-    }
-
-    private String buildWhepUrl(String streamPath) {
-        if (mediaProxyPublicWhepBaseUrl == null || mediaProxyPublicWhepBaseUrl.isBlank()) {
-            throw new ResponseStatusException(INTERNAL_SERVER_ERROR, "Media proxy public WHEP base URL is not configured");
-        }
-
-        String normalizedBaseUrl = mediaProxyPublicWhepBaseUrl.endsWith("/")
-                ? mediaProxyPublicWhepBaseUrl.substring(0, mediaProxyPublicWhepBaseUrl.length() - 1)
-                : mediaProxyPublicWhepBaseUrl;
-
-        return normalizedBaseUrl + "/" + trimSlashes(streamPath) + "/whep";
     }
 
     private String trimSlashes(String value) {

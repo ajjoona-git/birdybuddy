@@ -17,6 +17,11 @@ class KafkaConfig:
         "KAFKA_DETECTION_TOPIC",
         os.getenv("KAFKA_VIDEO_TOPIC", "bird.detection"),
     )
+    VIDEO_TOPIC: str = os.getenv("KAFKA_VIDEO_TOPIC", "video-events")
+
+    # Consumer Group IDs
+    GROUP_RADAR_RAW_ARCHIVER: str = "spark-radar-raw-archiver"
+    GROUP_RADAR_TRANSFORMER: str = "spark-radar-transformer"
 
 
 kafka_config = KafkaConfig()

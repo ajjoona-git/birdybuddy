@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import { getRadarHeatmap } from '../api/radarService';
 import type { RadarHeatmapData } from '../types/radar';
 
+export type HeatmapPeriod = 'DAY' | 'MONTH' | 'YEAR' | 'HOUR';
+export type HeatmapHeight = 1000 | 3000 | 5000;
+
 export const useHeatmap = () => {
   const [heatmapData, setHeatmapData] = useState<RadarHeatmapData[]>([]);
-  const [period, setPeriod] = useState<string>('DAY');
-  const [height, setHeight] = useState<number>(1000);
+  const [period, setPeriod] = useState<HeatmapPeriod>('DAY');
+  const [height, setHeight] = useState<HeatmapHeight>(1000);
 
   useEffect(() => {
     getRadarHeatmap(period, height)
@@ -21,11 +24,11 @@ export const useHeatmap = () => {
   }, [period, height]);
 
   const periodSelect = (periodId: string) => {
-    setPeriod(periodId);
+    setPeriod(periodId as HeatmapPeriod);
   };
 
   const heightSelect = (heightId: string) => {
-    setHeight(parseInt(heightId));
+    setHeight(Number(heightId) as HeatmapHeight);
   };
 
   return {

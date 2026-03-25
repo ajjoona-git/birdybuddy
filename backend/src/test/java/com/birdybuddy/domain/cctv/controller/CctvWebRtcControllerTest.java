@@ -5,7 +5,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -14,7 +13,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@TestPropertySource(properties = "app.media-proxy.public-whep-base-url=http://media-proxy.example.com:8889")
 class CctvWebRtcControllerTest {
 
     @Autowired
@@ -42,8 +40,7 @@ class CctvWebRtcControllerTest {
                 .andExpect(jsonPath("$.success").value(true))
                 .andExpect(jsonPath("$.data.cctvId").value(7))
                 .andExpect(jsonPath("$.data.streamPath").value("airport-1/camera-7"))
-                .andExpect(jsonPath("$.data.sourceStreamUrl").value("rtsp://media-proxy:8554/airport-1/camera-7"))
-                .andExpect(jsonPath("$.data.whepUrl").value("http://media-proxy.example.com:8889/airport-1/camera-7/whep"));
+                .andExpect(jsonPath("$.data.sourceStreamUrl").value("rtsp://media-proxy:8554/airport-1/camera-7"));
     }
 
     @Test

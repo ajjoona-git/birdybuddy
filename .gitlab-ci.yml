@@ -44,7 +44,7 @@ variables:
   stage: deploy
   image: alpine:3.20
   before_script:
-    - apk add --no-cache openssh-client
+    - apk add --no-cache openssh-client gettext
     - eval $(ssh-agent -s)
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
     - mkdir -p ~/.ssh && chmod 700 ~/.ssh
@@ -197,7 +197,8 @@ deploy-frontend:
     - ssh $EC2_USER@$EC2_APP_HOST "mkdir -p $DEPLOY_DIR/frontend $DEPLOY_DIR/infra/ec2-app/nginx"
     - scp "$ENV_FRONTEND" $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/frontend/.env
     - scp infra/ec2-app/docker-compose.yml $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/infra/ec2-app/docker-compose.yml
-    - scp infra/ec2-app/nginx/nginx.conf $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/infra/ec2-app/nginx/nginx.conf
+    - envsubst '${EC2_DATA_HOST}' < infra/ec2-app/nginx/nginx.conf > /tmp/nginx.conf
+    - scp /tmp/nginx.conf $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/infra/ec2-app/nginx/nginx.conf
     - ssh $EC2_USER@$EC2_APP_HOST "
         cd $DEPLOY_DIR/infra/ec2-app &&
         REGISTRY_URL=$REGISTRY_URL docker compose pull frontend &&
@@ -284,8 +285,8 @@ deploy-data-pipeline:
     - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
     - ssh $EC2_USER@$EC2_DATA_HOST "
         cd $DEPLOY_DIR/infra/ec2-data &&
-        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull data-pipeline &&
-        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose up -d --no-deps data-pipeline"
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull spark-batch &&
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose up -d --no-deps spark-batch spark-stream"
 
 # =================================================================
 # SETUP  EC2 초기 세팅 또는 .env 일괄 갱신 시 수동 실행
@@ -295,15 +296,15 @@ setup-env-data:
   extends: .deploy-data-template
   when: manual
   script:
-    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/{mock-cctv,ai,data-pipeline,infra/ec2-data}"
+    - ssh $EC2_USER@$EC2_DATA_HOST "mkdir -p $DEPLOY_DIR/{mock-cctv,mock-radar,ai,data-pipeline,infra/ec2-data}"
     - scp "$ENV_MOCK_CCTV"     $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-cctv/.env
+    - scp "$ENV_MOCK_RADAR"    $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/mock-radar/.env
     - scp "$ENV_AI"            $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/ai/.env
     - scp "$ENV_DATA_PIPELINE" $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/data-pipeline/.env
     - scp "$ENV_EC2_DATA"      $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/.env
-    - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
-    - ssh $EC2_USER@$EC2_DATA_HOST "
-        cd $DEPLOY_DIR/infra/ec2-data &&
-        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose up -d kafka kafka-ui media-proxy namenode datanode spark-master spark-worker"
+    - ssh $EC2_USER@$EC2_DATA_HOST "cd $DEPLOY_DIR/infra/ec2-data &&
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST
+        docker compose up -d --no-deps mock-cctv mock-radar ai spark-batch spark-stream"
 
 setup-env-app:
   extends: .deploy-app-template
@@ -313,7 +314,39 @@ setup-env-app:
     - scp "$ENV_BACKEND"  $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/backend/.env
     - scp "$ENV_FRONTEND" $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/frontend/.env
     - scp "$ENV_EC2_APP"  $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/infra/ec2-app/.env
-    - scp infra/ec2-app/docker-compose.yml $EC2_USER@$EC2_APP_HOST:$DEPLOY_DIR/infra/ec2-app/docker-compose.yml
-    - ssh $EC2_USER@$EC2_APP_HOST "
-        cd $DEPLOY_DIR/infra/ec2-app &&
-        REGISTRY_URL=$REGISTRY_URL docker compose up -d postgres minio"
+    - ssh $EC2_USER@$EC2_APP_HOST "cd $DEPLOY_DIR/infra/ec2-app &&
+        REGISTRY_URL=$REGISTRY_URL
+        docker compose up -d --no-deps backend frontend"
+
+# =================================================================
+# DATA AUGMENTATION  레이더 데이터 3년치 증강 (일회성 수동 실행)
+# =================================================================
+# 생성 기간: 2023-03-26 ~ 2026-03-26 (3년)
+# 예상 레코드: 약 11억 건 (821만 × 47 × 3)
+#
+# 사용법:
+#   1. GitLab > CI/CD > Pipelines > 해당 파이프라인 선택
+#   2. augment-radar-data Job의 Play 버튼 클릭
+#   3. 실행 전 radar.csv 파일이 EC2에 배치되어 있어야 함
+#
+# 사전 작업 (EC2 Data 서버):
+#   - radar.csv 업로드: /home/ubuntu/birdybuddy/mock-radar/radar.csv
+#   - HDFS 디렉토리 생성: hdfs dfs -mkdir -p /data/radar/raw
+# =================================================================
+
+augment-radar-data:
+  extends: .deploy-data-template
+  when: manual
+  timeout: 12h
+  variables:
+    END_DATE: "2026-03-26"
+    YEARS: "3"
+    CSV_PATH: "/home/ubuntu/birdybuddy/mock-radar/radar.csv"
+  script:
+    - echo "=== 레이더 데이터 증강 시작 ==="
+    - echo "기간 ${YEARS}년 (~ ${END_DATE})"
+    - ssh $EC2_USER@$EC2_DATA_HOST "test -f $CSV_PATH && echo 'CSV 파일 확인 완료' || (echo 'ERROR radar.csv 파일이 없습니다' && exit 1)"
+    - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-namenode hdfs dfs -mkdir -p /data/radar/raw && docker exec birdybuddy-namenode hdfs dfs -chmod -R 777 /data/radar"
+    - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-spark-batch python -m jobs.radar_augment --csv /data/radar.csv --hdfs --end-date $END_DATE --years $YEARS"
+    - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-namenode hdfs dfs -ls /data/radar/raw | head -20"
+    - echo "=== 증강 완료 ==="
