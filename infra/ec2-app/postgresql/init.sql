@@ -52,6 +52,15 @@ CREATE TABLE IF NOT EXISTS camera (
     created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
+-- 서산공항 카메라 초기 데이터
+INSERT INTO camera (airport_id, name, stream_url, lat, lon, map_x, map_y, heading_deg, fov_deg, is_active)
+VALUES
+    (1, 'CCTV-01', 'rtsp://media-proxy:8554/airport-1/camera-1', 36.7045, 126.4855, 0.12, 0.34, 45,  60, TRUE),
+    (1, 'CCTV-02', 'rtsp://media-proxy:8554/airport-1/camera-2', 36.7038, 126.4862, 0.45, 0.28, 120, 60, TRUE),
+    (1, 'CCTV-03', 'rtsp://media-proxy:8554/airport-1/camera-3', 36.7042, 126.4870, 0.78, 0.52, 210, 60, TRUE),
+    (1, 'CCTV-04', 'rtsp://media-proxy:8554/airport-1/camera-4', 36.7035, 126.4848, 0.30, 0.71, 330, 60, TRUE)
+ON CONFLICT DO NOTHING;
+
 -- ============================================
 -- 3. CCTV 영상 탐지 테이블
 -- ============================================
