@@ -7,7 +7,7 @@ import { useSSE } from './hooks/useSSE';
 
 function App() {
   useTime();
-  useSSE('/api/short/sse');
+  useSSE();
 
   return (
     <>
