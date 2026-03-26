@@ -23,11 +23,12 @@ trigger는 1초로 설정하여 실시간성을 유지하면서도 시스템 부
 
 """
 
+import json
 import os
 import sys
 
 from pyspark.sql import SparkSession
-from pyspark.sql.functions import col, from_json, to_json, struct, sin, cos, radians, to_timestamp
+from pyspark.sql.functions import col, from_json, sin, cos, radians, to_timestamp
 
 
 # common 모듈 import를 위한 경로 추가
@@ -105,20 +106,30 @@ def run_coordinate_transformer(spark: SparkSession):
         .drop("azimuth_rad", "elevation_rad", "event_time")
     )
 
-    # Kafka로 produce할 JSON 생성 (RADAR_TRANSFORMED_SCHEMA 기준)
-    output_df = (
-        transformed_df
-        .select(
-            col("track_id").cast("string").alias("key"),
-            to_json(struct(
-                col("sensor_id"),
-                col("track_id"),
-                col("x"),
-                col("y"),
-                col("altitude"),
-            )).alias("value")
-        )
-    )
+    # Kafka producer (foreachBatch에서 배치 메시지 발행용)
+    from confluent_kafka import Producer as KafkaProducer
+    _producer = KafkaProducer({"bootstrap.servers": kafka_config.BOOTSTRAP_SERVERS})
+    _topic = kafka_config.RADAR_TRANSFORMED_TOPIC
+
+    def _write_batch(batch_df, batch_id):
+        """micro-batch 내 전체 track을 배열 1건으로 묶어서 Kafka에 produce"""
+        if batch_df.isEmpty():
+            return
+
+        rows = batch_df.select("sensor_id", "track_id", "x", "y", "altitude").collect()
+        sensor_id = rows[0]["sensor_id"]
+        tracks = [
+            {
+                "track_id": r["track_id"],
+                "x": r["x"],
+                "y": r["y"],
+                "altitude": r["altitude"],
+            }
+            for r in rows
+        ]
+        message = json.dumps({"sensor_id": sensor_id, "tracks": tracks})
+        _producer.produce(_topic, value=message.encode("utf-8"))
+        _producer.flush()
 
     # 체크포인트 경로
     checkpoint_path = os.path.join(
@@ -126,15 +137,12 @@ def run_coordinate_transformer(spark: SparkSession):
         CHECKPOINT_SUBDIR
     )
 
-    # Kafka로 스트리밍 쓰기
+    # foreachBatch로 배치 단위 Kafka 발행
     query = (
-        output_df.writeStream
-        .format("kafka")
-        .option("kafka.bootstrap.servers", kafka_config.BOOTSTRAP_SERVERS)
-        .option("topic", kafka_config.RADAR_TRANSFORMED_TOPIC)
+        transformed_df.writeStream
+        .foreachBatch(_write_batch)
         .option("checkpointLocation", checkpoint_path)
         .trigger(processingTime=TRIGGER_INTERVAL)
-        .outputMode("append")
         .start()
     )
 
