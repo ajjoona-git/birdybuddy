@@ -150,6 +150,7 @@ services:
     environment:
       - SPARK_MASTER_URL=spark://spark-master:7077
       - SPARK_WORKER_WEBUI_PORT=8081
+      - SPARK_WORKER_MEMORY=3g
     command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker", "spark://spark-master:7077"]
     volumes:
       - /home/ubuntu/birdybuddy/mock-radar/radar.csv:/data/radar.csv:ro
@@ -219,6 +220,9 @@ services:
     image: ${REGISTRY_URL}:data-pipeline
     container_name: birdybuddy-spark-batch
     env_file: ../../data-pipeline/.env
+    environment:
+      - SPARK_DRIVER_MEMORY=1g
+      - SPARK_EXECUTOR_MEMORY=1g
     volumes:
       - /home/ubuntu/birdybuddy/mock-radar/radar.csv:/data/radar.csv:ro
     depends_on:
@@ -238,6 +242,9 @@ services:
     image: ${REGISTRY_URL}:data-pipeline
     container_name: birdybuddy-spark-stream
     env_file: ../../data-pipeline/.env
+    environment:
+      - SPARK_DRIVER_MEMORY=512m
+      - SPARK_EXECUTOR_MEMORY=512m
     command: ["python3", "-m", "jobs.cctv_ingest"]
     depends_on:
       kafka:
@@ -257,6 +264,9 @@ services:
     image: ${REGISTRY_URL}:data-pipeline
     container_name: birdybuddy-spark-radar-archiver
     env_file: ../../data-pipeline/.env
+    environment:
+      - SPARK_DRIVER_MEMORY=512m
+      - SPARK_EXECUTOR_MEMORY=512m
     command: ["python3", "-m", "radar.streaming.hdfs_archiver"]
     depends_on:
       kafka:
@@ -278,6 +288,8 @@ services:
     environment:
       - PYTHONPATH=/app
       - SPARK_MASTER=spark://spark-master:7077
+      - SPARK_DRIVER_MEMORY=1g
+      - SPARK_EXECUTOR_MEMORY=1g
     command: ["python3", "-m", "radar.streaming.coordinate_transformer"]
     depends_on:
       kafka:
