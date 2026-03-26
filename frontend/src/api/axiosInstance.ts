@@ -15,11 +15,11 @@ axiosInstance.interceptors.response.use(
 
     if (!apiResponse.success) {
       console.log(
-        `🅰️[API Response] ${response.status} | ${response.config.url}`,
+        `🅰️[API Response] ${response.status} | ${response.config.url} | success: false (${apiResponse.message})`,
       );
       return Promise.reject(new Error(apiResponse.message));
     }
-
+    console.log(`🅰️[API Response] ${response.status} | ${response.config.url}`);
     response.data = apiResponse.data;
     return response;
   },
@@ -33,7 +33,10 @@ axiosInstance.interceptors.response.use(
 axiosInstance.interceptors.request.use(
   (config) => {
     const fullUrl = `${config.baseURL || ''}${config.url || ''}`;
-    console.log(`🅰️[API Request] ${config.method?.toUpperCase()} | ${fullUrl}`);
+    const params = config.params
+      ? `?${new URLSearchParams(config.params).toString()}`
+      : '';
+    console.log(`🅰️[API Request] ${config.method?.toUpperCase()} | ${fullUrl}${params}`);
     return config;
   },
   (error) => {
