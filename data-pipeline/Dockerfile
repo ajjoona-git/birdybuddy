@@ -6,7 +6,7 @@ COPY src ./src
 RUN gradle jar --no-daemon
 
 # ── Stage 2: Spark 런타임 (Java 배치 + Python 스트리밍 모두 지원) ──
-FROM apache/spark:4.0.2
+FROM apache/spark:4.0.2-java21
 USER root
 
 RUN apt-get update && \

@@ -31,6 +31,7 @@ def _create_spark() -> SparkSession:
         .master(os.getenv("SPARK_MASTER", "spark://spark-master:7077"))
         .config("spark.driver.memory", os.getenv("SPARK_DRIVER_MEMORY", "1g"))
         .config("spark.executor.memory", os.getenv("SPARK_EXECUTOR_MEMORY", "1g"))
+        .config("spark.cores.max", os.getenv("SPARK_BATCH_MAX_CORES", "2"))
         .config("spark.jars", "/app/jars/postgresql-42.7.3.jar")
         .getOrCreate()
     )

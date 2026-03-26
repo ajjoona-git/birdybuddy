@@ -24,6 +24,8 @@ class SparkConfig:
     SPARK_VERSION: str = os.getenv("SPARK_VERSION", "4.0.2")
     KAFKA_CONNECTOR_VERSION: str = os.getenv("KAFKA_CONNECTOR_VERSION", "4.0.2")
     EXTRA_PACKAGES: str = os.getenv("SPARK_EXTRA_PACKAGES", "")
+    MAX_CORES: str = os.getenv("SPARK_MAX_CORES", "1")
+    BATCH_MAX_CORES: str = os.getenv("SPARK_BATCH_MAX_CORES", "2")
 
     @property
     def packages(self) -> list[str]:
