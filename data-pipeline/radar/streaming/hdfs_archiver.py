@@ -2,7 +2,7 @@
 레이더 HDFS Archiver
 
 Kafka radar.raw 토픽에서 실시간 레이더 원시 데이터를 읽어
-HDFS에 Parquet 형식으로 저장합니다.
+HDFS에 Parquet 형식으로 저장합니다.rquet 형식으로 저장합니다.
 
 Consumer Group: spark-radar-raw-archiver
 

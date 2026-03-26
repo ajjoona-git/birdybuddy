@@ -251,6 +251,23 @@ services:
       - data-net
     restart: always
 
+  # ── Data Pipeline (레이더 HDFS 아카이빙) ──────────────────────────
+  spark-radar-archiver:
+    image: ${REGISTRY_URL}:data-pipeline
+    container_name: birdybuddy-spark-radar-archiver
+    env_file: ../../data-pipeline/.env
+    command: ["python", "-m", "radar.streaming.hdfs_archiver"]
+    depends_on:
+      kafka:
+        condition: service_healthy
+      namenode:
+        condition: service_healthy
+      datanode:
+        condition: service_healthy
+    networks:
+      - data-net
+    restart: always
+
 volumes:
   kafka_data:
   hdfs_name:
