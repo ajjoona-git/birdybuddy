@@ -12,8 +12,13 @@ function getDirection(offsetX: number, offsetY: number): Direction {
 }
 
 export function mapReportToDirection(reports: CctvReport[]) {
-  return reports.map((report) => ({
-    ...report,
-    direction: getDirection(report.offsetX, report.offsetY), //필드값을 추가할 거야...
-  }));
+  return reports.map((report) => {
+    if (report.offsetX == null || report.offsetY == null) {
+      console.warn('[cctvReportUtils] offsetX/offsetY 누락 - cctvId:', report.cctvId, report);
+    }
+    return {
+      ...report,
+      direction: getDirection(report.offsetX, report.offsetY), //필드값을 추가할 거야...
+    };
+  });
 }

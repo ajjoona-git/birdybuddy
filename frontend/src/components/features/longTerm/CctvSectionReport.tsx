@@ -6,7 +6,7 @@ interface CctvReportProps {
 
 export const CctvSectionReport = ({ cctvReport }: CctvReportProps) => {
   return (
-    <div className="bg-bg-tertiary border-border-secondary flex h-full flex-1 flex-col justify-around rounded-md border px-4 py-2">
+    <div className="bg-bg-tertiary border-border-secondary flex h-full flex-1 flex-col justify-around gap-0 rounded-md border px-4 py-2">
       <span className="text-md text-text-secondary pr-8 font-bold">
         CCTV No.{cctvReport.cctvId}
       </span>

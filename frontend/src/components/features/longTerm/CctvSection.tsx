@@ -1,13 +1,14 @@
+import { useCctvReport } from '../../../hooks/useCctvReport';
 import type { CctvReport } from '../../../types/cctv';
-import { dummyCctvReport } from '../../../types/dummies';
-import { mapReportToDirection } from '../../../utils/cctvReportUtils';
+// import { dummyCctvReport } from '../../../types/dummies';
+// import { mapReportToDirection } from '../../../utils/cctvReportUtils';
 import { Title } from '../../common/Title';
 import { CctvSectionReport } from './CctvSectionReport';
 
-const CctvReports = mapReportToDirection(dummyCctvReport);
+// const CctvReports = mapReportToDirection(dummyCctvReport);
 
 export const CctvSection = () => {
-  //const CctvReports = useCctvReport();
+  const CctvReports = useCctvReport();
 
   return (
     <div className="flex h-full flex-col gap-2">
