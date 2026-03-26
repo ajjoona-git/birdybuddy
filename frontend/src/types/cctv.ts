@@ -11,7 +11,7 @@ export interface CctvReport {
 //------------------------------------------
 // 실시간 페이지 지도 시각화
 export interface Cctv {
-  cctvId: number;
+  cameraId: number;
   mapX: number;
   mapY: number;
   headingDeg: number;
