@@ -26,17 +26,27 @@ export const useTimeStore = create<TimeStore>((set, get) => ({
 
   //api호출로 시간 초기화
   fetchServerTime: async () => {
-    const data = await getStatusInfo();
-    set({
-      baseServerTime: new Date(data.serverTime),
-      baseLocalTime: Date.now(),
-      statusInfo: {
-        temp: data.temp,
-        windSpeed: data.windSpeed,
-        windDirection: data.windDirection,
-        weather: data.weather,
-      },
-    });
+    try {
+      console.log('⏱️[TimeStore] 서버 시간 요청 중...');
+      const data = await getStatusInfo();
+      console.log('⏱️[TimeStore] 서버 응답 성공:', data);
+
+      const prevStatus = get().statusInfo;
+
+      set({
+        baseServerTime: new Date(data.serverTime),
+        baseLocalTime: Date.now(),
+        // 신규 데이터가 null인 경우 기존 데이터를 캐싱하여 사용 (폴백 로직)
+        statusInfo: {
+          temp: data.temp ?? prevStatus?.temp ?? null,
+          windSpeed: data.windSpeed ?? prevStatus?.windSpeed ?? null,
+          windDirection: data.windDirection ?? prevStatus?.windDirection ?? null,
+          weather: data.weather ?? prevStatus?.weather ?? null,
+        },
+      });
+    } catch (error) {
+      console.error('⏱️[TimeStore] 서버 시간 요청 실패:', error);
+    }
   },
 
   //흐른 시간 보여줌

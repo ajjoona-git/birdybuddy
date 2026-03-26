@@ -24,7 +24,7 @@ axiosInstance.interceptors.response.use(
     return response;
   },
   (error) => {
-    console.error('🅰️API 오류:', error.response?.status, error.message);
+    console.error('🅰️[API 오류]:', error.response?.status, error.message);
     return Promise.reject(error);
   },
 );

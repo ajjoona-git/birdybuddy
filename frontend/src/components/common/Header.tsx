@@ -20,7 +20,7 @@ const Header = () => {
   return (
     <header className="bg-bg-primary text-text-primary flex h-18 w-full flex-row items-end justify-between py-4 pr-4">
       <span>
-        <h1 className="text-3xl font-bold">허수아비 (Scarecrow)</h1>
+        <h1 className="text-3xl font-bold">허수아비(BirdyBuddy)</h1>
       </span>
       <span className="text-text-tertiary text-sm">
         {formattedTime} | 날씨: {statusInfo?.weather ?? '-'} | 기온:{' '}

@@ -286,7 +286,7 @@ deploy-data-pipeline:
     - ssh $EC2_USER@$EC2_DATA_HOST "
         cd $DEPLOY_DIR/infra/ec2-data &&
         REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose pull spark-batch &&
-        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose up -d --no-deps spark-batch spark-stream"
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose up -d --no-deps spark-batch spark-stream spark-radar-archiver"
 
 # =================================================================
 # SETUP  EC2 초기 세팅 또는 .env 일괄 갱신 시 수동 실행
@@ -304,7 +304,7 @@ setup-env-data:
     - scp "$ENV_EC2_DATA"      $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/.env
     - ssh $EC2_USER@$EC2_DATA_HOST "cd $DEPLOY_DIR/infra/ec2-data &&
         REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST
-        docker compose up -d --no-deps mock-cctv mock-radar ai spark-batch spark-stream"
+        docker compose up -d --no-deps mock-cctv mock-radar ai spark-batch spark-stream spark-radar-archiver"
 
 setup-env-app:
   extends: .deploy-app-template
@@ -355,6 +355,6 @@ augment-radar-data:
     - ssh $EC2_USER@$EC2_DATA_HOST "docker inspect birdybuddy-spark-batch --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{println}}{{end}}'"
     - ssh $EC2_USER@$EC2_DATA_HOST "docker inspect birdybuddy-spark-worker --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{println}}{{end}}'"
     - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-namenode hdfs dfs -mkdir -p /data/radar/raw && docker exec birdybuddy-namenode hdfs dfs -chmod -R 777 /data/radar"
-    - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-spark-batch python -m jobs.radar_augment --csv /data/radar.csv --hdfs --end-date $END_DATE --years $YEARS"
+    - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-spark-batch python3 -m jobs.radar_augment --csv /data/radar.csv --hdfs --end-date $END_DATE --years $YEARS"
     - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-namenode hdfs dfs -ls /data/radar/raw | head -20"
     - echo "=== 증강 완료 ==="

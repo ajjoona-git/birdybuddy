@@ -41,6 +41,12 @@ export const CctvStatusPanelIcon = ({
       }}
       className="absolute"
     >
+      {/* CCTV 탐지 영역 */}
+      <div
+        style={fovStyle}
+        className="pointer-events-none absolute size-40 rounded-full"
+      />
+
       {/* CCTV 아이콘 */}
       <div
         onClick={onClick}
@@ -53,11 +59,6 @@ export const CctvStatusPanelIcon = ({
           탐지횟수: {ingestCount} / 총개체수: {totalCount}
         </div>
       </div>
-      {/* CCTV 탐지 영역 */}
-      <div
-        style={fovStyle}
-        className="pointer-events-none absolute size-40 rounded-full"
-      />
     </div>
   );
 };

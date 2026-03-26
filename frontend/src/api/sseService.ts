@@ -2,7 +2,7 @@ import type { CctvLogResponse } from '../types/cctv';
 import type { RadarBirdResponse } from '../types/radar';
 
 const RETRY_BASE_DELAY_MS = 1000;
-const MAX_RETRY_COUNT = 5;
+const MAX_RETRY_COUNT = 3;
 
 export interface SseHandlers {
   onRadarUpdate: (data: RadarBirdResponse) => void;
@@ -104,7 +104,7 @@ export class SseService {
       this.retryTimer = null;
     }
 
-    const delay = RETRY_BASE_DELAY_MS * 2 ** this.retryCount; // 지수 백오프: 1s, 2s, 4s, 8s, 16s
+    const delay = RETRY_BASE_DELAY_MS * 2 ** this.retryCount;
     this.retryCount++;
 
     console.log(
