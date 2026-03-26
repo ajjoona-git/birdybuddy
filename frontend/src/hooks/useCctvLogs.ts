@@ -14,7 +14,7 @@ export const useCctvLogs = (cctvId: number) => {
     if (isInitialized(cctvId)) return;
 
     getCctvLogs(cctvId, MAX_LOGS)
-      .then((resp) => setLogs(cctvId, [resp]))
+      .then((resp) => setLogs(cctvId, resp))
       .catch((err) => console.error('CCTV 로그 fetch 실패:', err));
   }, [cctvId]);
 
