@@ -10,7 +10,7 @@ interface CctvStatusPanelModalLogsProps {
 export const CctvStatusPanelModalLogs = ({
   log,
 }: CctvStatusPanelModalLogsProps) => {
-  const getDiffFromNow = useTimeStore((state) => state.getDiffFromNow);
+  const { getDiffFromNow } = useTimeStore();
   const timediff = getDiffFromNow(new Date(log.ingestedAt));
   const formattedTime = formatTime(log.ingestedAt);
 
