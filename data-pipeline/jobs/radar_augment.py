@@ -134,6 +134,7 @@ def create_spark_session(app_name: str = "RadarDataAugmentation") -> SparkSessio
         .master(spark_config.MASTER)
         .config("spark.driver.memory", spark_config.DRIVER_MEMORY)
         .config("spark.executor.memory", spark_config.EXECUTOR_MEMORY)
+        .config("spark.cores.max", spark_config.BATCH_MAX_CORES)
         .config("spark.sql.shuffle.partitions", "200")
         .config("spark.sql.parquet.compression.codec", "snappy")
     )

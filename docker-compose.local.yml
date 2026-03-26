@@ -76,6 +76,7 @@ services:
     container_name: birdybuddy-media-proxy
     ports:
       - "8554:8554"
+      - "8888:8888"
       - "8889:8889"
       - "8189:8189/udp"
 
@@ -141,7 +142,7 @@ services:
     build:
       context: ./mock-radar
     container_name: birdybuddy-mock-radar
-    command: ["python", "mock_radar.py", "/app/radar.csv"]
+    command: ["python3", "mock_radar.py", "/app/radar.csv"]
     volumes:
       - ./mock-radar:/app
     env_file:
@@ -166,7 +167,7 @@ services:
     build:
       context: ./data-pipeline
     container_name: birdybuddy-spark-stream
-    command: ["python", "-m", "jobs.cctv_ingest"]
+    command: ["python3", "-m", "jobs.cctv_ingest"]
     volumes:
       - ./data-pipeline:/app
     env_file:
@@ -181,7 +182,20 @@ services:
     build:
       context: ./data-pipeline
     container_name: birdybuddy-spark-radar-stream
-    command: ["python", "-m", "radar.streaming.coordinate_transformer"]
+    command: ["python3", "-m", "radar.streaming.coordinate_transformer"]
+    volumes:
+      - ./data-pipeline:/app
+    env_file:
+      - ./data-pipeline/.env
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+  spark-radar-archiver:
+    build:
+      context: ./data-pipeline
+    container_name: birdybuddy-spark-radar-archiver
+    command: ["python3", "-m", "radar.streaming.hdfs_archiver"]
     volumes:
       - ./data-pipeline:/app
     env_file:
