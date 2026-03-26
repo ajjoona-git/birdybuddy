@@ -1,4 +1,4 @@
-import type { Cctv, CctvLogResponse, CctvReport } from './cctv';
+import type { CctvLogResponse, CctvReport } from './cctv';
 import type { MergedGraphData } from './graph';
 import type { RadarBirdData } from './radar';
 import type { StatusResponse } from './status';
@@ -33,44 +33,44 @@ export const dummyStatus: StatusResponse = {
   weather: '맑음',
 };
 
-export const dummyCctvList: Cctv[] = [
-  {
-    cctvId: 1,
-    mapX: 0.22,
-    mapY: 0.6,
-    headingDeg: 330,
-    fovDeg: 90,
-    ingestCount: 5,
-    totalCount: 45,
-  },
-  {
-    cctvId: 2,
-    mapX: 0.51,
-    mapY: 0.25,
-    headingDeg: 300,
-    fovDeg: 90,
-    ingestCount: 12,
-    totalCount: 45,
-  },
-  {
-    cctvId: 3,
-    mapX: 0.55,
-    mapY: 0.39,
-    headingDeg: 160,
-    fovDeg: 90,
-    ingestCount: 8,
-    totalCount: 45,
-  },
-  {
-    cctvId: 4,
-    mapX: 0.35,
-    mapY: 0.63,
-    headingDeg: 140,
-    fovDeg: 90,
-    ingestCount: 15,
-    totalCount: 45,
-  },
-];
+// export const dummyCctvList: Cctv[] = [
+//   {
+//     cctvId: 1,
+//     mapX: 0.22,
+//     mapY: 0.6,
+//     headingDeg: 330,
+//     fovDeg: 90,
+//     ingestCount: 5,
+//     totalCount: 45,
+//   },
+//   {
+//     cctvId: 2,
+//     mapX: 0.51,
+//     mapY: 0.25,
+//     headingDeg: 300,
+//     fovDeg: 90,
+//     ingestCount: 12,
+//     totalCount: 45,
+//   },
+//   {
+//     cctvId: 3,
+//     mapX: 0.55,
+//     mapY: 0.39,
+//     headingDeg: 160,
+//     fovDeg: 90,
+//     ingestCount: 8,
+//     totalCount: 45,
+//   },
+//   {
+//     cctvId: 4,
+//     mapX: 0.35,
+//     mapY: 0.63,
+//     headingDeg: 140,
+//     fovDeg: 90,
+//     ingestCount: 15,
+//     totalCount: 45,
+//   },
+// ];
 
 export const dummyBirds: RadarBirdData[] = [
   { birdId: 1, x: -0.5, y: 0.5, z: 100 },
