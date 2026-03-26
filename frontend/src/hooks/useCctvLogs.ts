@@ -5,7 +5,7 @@ import { getCctvLogs } from '../api/cctvService';
 // CCTV 로그데이터용 API호출 및 데이터 저장을 합니다.
 const MAX_LOGS = 5;
 export const useCctvLogs = (cctvId: number) => {
-  const logs = useCctvLogStore((state) => state.logs[cctvId]?.data ?? []);
+  const logs = useCctvLogStore((state) => state.logs[cctvId]?.data) ?? [];
   const setLogs = useCctvLogStore((state) => state.setLogs);
   const isInitialized = useCctvLogStore((state) => state.isInitialized);
 
