@@ -62,10 +62,9 @@ public class RadarHeatmapJob {
             new Period("YEAR",  Timestamp.valueOf(now.minusDays(365)), Timestamp.valueOf(now))
         );
 
+        // hdfs_archiver.py 가 /raw 하위에 Parquet으로 저장
         Dataset<Row> radarDf = spark.read()
-            .option("header", "true")
-            .schema(Schemas.radar())
-            .csv(hdfsRadar)
+            .parquet(hdfsRadar + "/raw")
             .withColumn("ts", to_timestamp(col("timestamp")));
 
         boolean first = true;

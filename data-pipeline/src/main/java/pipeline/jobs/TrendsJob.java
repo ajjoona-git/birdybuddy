@@ -7,7 +7,6 @@ import org.apache.spark.sql.Row;
 import org.apache.spark.sql.RowFactory;
 import org.apache.spark.sql.SparkSession;
 import org.apache.spark.sql.types.DataTypes;
-import org.apache.spark.sql.types.StructType;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -46,8 +45,8 @@ public class TrendsJob {
 
     public void run() {
         LocalDateTime now  = LocalDateTime.now();
-        Dataset<Row> radar = readCsv(hdfsRadar, Schemas.radar());
-        Dataset<Row> cctv  = readCctvJson(hdfsVideo);
+        Dataset<Row> radar = readRadarParquet(hdfsRadar);
+        Dataset<Row> cctv  = readCctvCsv(hdfsVideo);
 
         // ── YEAR ──────────────────────────────────────────────────────────
         DbUtils.overwriteTable(aggYearly(radar, "RADAR", now), "line_chart_year");
@@ -72,21 +71,20 @@ public class TrendsJob {
 
     // ── 읽기 ─────────────────────────────────────────────────────────────────
 
-    private Dataset<Row> readCsv(String path, StructType schema) {
+    // 레이더: hdfs_archiver.py 가 /raw 하위에 Parquet으로 저장
+    private Dataset<Row> readRadarParquet(String path) {
         return spark.read()
-            .option("header", "true")
-            .schema(schema)
-            .csv(path)
+            .parquet(path + "/raw")
             .withColumn("ts", to_timestamp(col("timestamp")));
     }
 
-    // CCTV JSON: detections 배열 explode 후 새(class_id=0)만 필터링
-    private Dataset<Row> readCctvJson(String path) {
+    // CCTV: cctv_ingest.py 가 플랫 CSV로 저장, 새(class_id=0)만 필터링
+    private Dataset<Row> readCctvCsv(String path) {
         return spark.read()
-            .schema(Schemas.cctv())
-            .json(path)
-            .withColumn("detection", explode(col("detections")))
-            .filter(col("detection.class_id").equalTo(0))
+            .option("header", "true")
+            .schema(Schemas.cctvFlat())
+            .csv(path)
+            .filter(col("class_id").equalTo(0))
             .withColumn("ts", to_timestamp(col("timestamp"), "yyyy-MM-dd'T'HH:mm:ss"));
     }
 

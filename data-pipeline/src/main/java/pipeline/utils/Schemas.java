@@ -26,19 +26,16 @@ public class Schemas {
         });
     }
 
-    public static StructType cctv() {
-        StructType detectionSchema = DataTypes.createStructType(new org.apache.spark.sql.types.StructField[]{
-            DataTypes.createStructField("class_id", DataTypes.IntegerType, true),
-            DataTypes.createStructField("x_center", DataTypes.DoubleType,  true),
-            DataTypes.createStructField("y_center", DataTypes.DoubleType,  true),
-            DataTypes.createStructField("width",    DataTypes.DoubleType,  true),
-            DataTypes.createStructField("height",   DataTypes.DoubleType,  true),
-        });
+    /** cctv_ingest.py 가 HDFS에 저장하는 플랫 CSV 스키마 */
+    public static StructType cctvFlat() {
         return DataTypes.createStructType(new org.apache.spark.sql.types.StructField[]{
-            DataTypes.createStructField("cam_id",     DataTypes.IntegerType,                            true),
-            DataTypes.createStructField("timestamp",  DataTypes.StringType,                             true),
-            DataTypes.createStructField("s3_path",    DataTypes.StringType,                             true),
-            DataTypes.createStructField("detections", DataTypes.createArrayType(detectionSchema, true), true),
+            DataTypes.createStructField("cam_id",    DataTypes.IntegerType, true),
+            DataTypes.createStructField("timestamp", DataTypes.StringType,  true),
+            DataTypes.createStructField("class_id",  DataTypes.IntegerType, true),
+            DataTypes.createStructField("x_center",  DataTypes.DoubleType,  true),
+            DataTypes.createStructField("y_center",  DataTypes.DoubleType,  true),
+            DataTypes.createStructField("width",     DataTypes.DoubleType,  true),
+            DataTypes.createStructField("height",    DataTypes.DoubleType,  true),
         });
     }
 }

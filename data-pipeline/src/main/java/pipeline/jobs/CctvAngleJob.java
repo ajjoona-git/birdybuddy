@@ -13,7 +13,7 @@ import static org.apache.spark.sql.functions.*;
 /**
  * angle_insight 집계 잡 (최근 7일 기준)
  *
- * HDFS에서 CCTV JSON 데이터를 읽어 cam_id별로 집계합니다.
+ * HDFS에서 cctv_ingest.py 가 저장한 플랫 CSV를 읽어 cam_id별로 집계합니다.
  * 좌표계: 좌상단 (0,0) ~ 우하단 (1,1), 중심 (0.5, 0.5)
  *
  *   cctv_id      : 카메라 ID
@@ -38,11 +38,11 @@ public class CctvAngleJob {
     }
 
     public void run() {
-        // JSON 읽기 → detections 배열 explode → 7일 필터
+        // cctv_ingest.py 가 저장한 플랫 CSV 읽기 → 7일 필터
         Dataset<Row> df = spark.read()
-            .schema(Schemas.cctv())
-            .json(hdfsVideo)
-            .withColumn("detection", explode(col("detections")))
+            .option("header", "true")
+            .schema(Schemas.cctvFlat())
+            .csv(hdfsVideo)
             .withColumn("ts", to_timestamp(col("timestamp"), "yyyy-MM-dd'T'HH:mm:ss"))
             .filter(col("ts").geq(date_sub(current_date(), 7)));
 
@@ -51,11 +51,11 @@ public class CctvAngleJob {
             .agg(
                 count("*")
                     .as("total_count"),
-                count(when(col("detection.class_id").equalTo(BIRD_CLASS_ID), 1))
+                count(when(col("class_id").equalTo(BIRD_CLASS_ID), 1))
                     .as("ingest_count"),
-                avg(when(col("detection.class_id").equalTo(BIRD_CLASS_ID), col("detection.x_center")))
+                avg(when(col("class_id").equalTo(BIRD_CLASS_ID), col("x_center")))
                     .minus(0.5).as("x_center"),
-                avg(when(col("detection.class_id").equalTo(BIRD_CLASS_ID), col("detection.y_center")))
+                avg(when(col("class_id").equalTo(BIRD_CLASS_ID), col("y_center")))
                     .minus(0.5).as("y_center")
             )
             .select(
