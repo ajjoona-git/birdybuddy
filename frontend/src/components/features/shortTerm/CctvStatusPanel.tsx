@@ -48,12 +48,12 @@ export const CctvStatusPanel = () => {
 
         {cctvList.map((cctv: Cctv) => (
           <CctvStatusPanelIcon
-            key={cctv.cctvId}
+            key={cctv.cameraId}
             cctv={cctv}
-            isFlashing={isFlashing(cctv.cctvId)}
+            isFlashing={isFlashing(cctv.cameraId)}
             onClick={() => {
-              stopFlash(cctv.cctvId);
-              setSelectedId(cctv.cctvId);
+              stopFlash(cctv.cameraId);
+              setSelectedId(cctv.cameraId);
             }}
           />
         ))}

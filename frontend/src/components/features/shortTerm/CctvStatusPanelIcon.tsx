@@ -21,7 +21,7 @@ export const CctvStatusPanelIcon = ({
   onClick,
   isFlashing = false,
 }: CctvIconProps) => {
-  const { cctvId, mapX, mapY, headingDeg, fovDeg, ingestCount, totalCount } =
+  const { cameraId, mapX, mapY, headingDeg, fovDeg, ingestCount, totalCount } =
     cctv;
 
   const fovStyle = {
@@ -54,7 +54,7 @@ export const CctvStatusPanelIcon = ({
           isFlashing ? 'ring-opacity-60 animate-pulse ring-4 ring-red-400' : ''
         }`}
       >
-        {cctvId}
+        {cameraId}
         <div className="text-text-secondary bg-bg-primary absolute left-8 hidden rounded-md p-1 whitespace-nowrap group-hover:flex">
           탐지횟수: {ingestCount} / 총개체수: {totalCount}
         </div>
