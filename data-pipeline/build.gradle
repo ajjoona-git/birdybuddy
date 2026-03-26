@@ -17,7 +17,7 @@ repositories {
 
 dependencies {
     // Spark / Hadoop / SLF4J — spark-submit 실행 시 Spark 이미지에서 제공
-    compileOnly 'org.apache.spark:spark-sql_2.13:4.1.1'
+    compileOnly 'org.apache.spark:spark-sql_2.13:4.0.2'
     compileOnly 'org.apache.hadoop:hadoop-client:3.4.1'
     compileOnly 'org.slf4j:slf4j-api:2.0.9'
 }

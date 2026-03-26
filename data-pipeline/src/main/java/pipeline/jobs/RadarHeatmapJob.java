@@ -92,6 +92,10 @@ public class RadarHeatmapJob {
             .and(col("altitude").leq(altFilter))
             .and(col("latitude").isNotNull())
             .and(col("longitude").isNotNull())
+            .and(col("latitude").geq(minLat))
+            .and(col("latitude").lt(maxLat))
+            .and(col("longitude").geq(minLon))
+            .and(col("longitude").lt(maxLon))
         );
 
         // 데이터 존재 여부 확인

@@ -10,7 +10,7 @@ SUBMIT="/opt/spark/bin/spark-submit \
   /app/data-pipeline.jar"
 
 # 환경 변수를 cron에 전달하기 위해 파일로 저장
-printenv | grep -E "^(POSTGRES|HDFS|SPARK|CHART)" > /etc/pipeline_env
+printenv | grep -E "^(POSTGRES|HDFS|SPARK|CHART|TZ)" > /etc/pipeline_env
 
 # 즉시 1회 실행
 eval $SUBMIT
