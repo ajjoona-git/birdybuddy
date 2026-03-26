@@ -53,6 +53,8 @@ def _build_spark_session(
         builder
         .config("spark.driver.memory", spark_config.DRIVER_MEMORY)
         .config("spark.executor.memory", spark_config.EXECUTOR_MEMORY)
+        .config("spark.cores.max", spark_config.CORES_MAX)
+        .config("spark.executor.cores", spark_config.EXECUTOR_CORES)
     )
 
     if checkpoint_path:

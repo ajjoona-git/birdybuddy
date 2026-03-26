@@ -13,6 +13,8 @@ class SparkConfig:
     MASTER: str = os.getenv("SPARK_MASTER", "local[*]")
     DRIVER_MEMORY: str = os.getenv("SPARK_DRIVER_MEMORY", "2g")
     EXECUTOR_MEMORY: str = os.getenv("SPARK_EXECUTOR_MEMORY", "2g")
+    CORES_MAX: str = os.getenv("SPARK_CORES_MAX", "1")
+    EXECUTOR_CORES: str = os.getenv("SPARK_EXECUTOR_CORES", "1")
 
     CHECKPOINT_RADAR_PATH: str = os.getenv("CHECKPOINT_RADAR_PATH", "./checkpoints/radar")
     CHECKPOINT_VIDEO_PATH: str = os.getenv("CHECKPOINT_VIDEO_PATH", "./checkpoints/video")
