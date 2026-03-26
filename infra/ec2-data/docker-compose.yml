@@ -277,7 +277,7 @@ services:
     environment:
       - PYTHONPATH=/app
       - SPARK_MASTER=spark://spark-master:7077
-    command: ["python", "-m", "radar.streaming.coordinate_transformer"]
+    command: ["python3", "-m", "radar.streaming.coordinate_transformer"]
     depends_on:
       kafka:
         condition: service_healthy
