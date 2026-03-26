@@ -22,6 +22,7 @@ AIRPORT_ID = int(os.environ["AIRPORT_ID"])
 MODEL_PATH = os.environ.get("MODEL_PATH", "weights/best.tflite")
 TARGET_FPS = 1
 FRAME_INTERVAL = 1.0 / TARGET_FPS
+PUBLISH_INTERVAL = 5.0
 
 
 class LatestFrameReader:
@@ -101,17 +102,17 @@ async def main():
     # 종료 시 진행 중인 태스크를 모두 완료 후 종료한다
     pending_tasks: set[asyncio.Task] = set()
     last_processed = 0.0
+    prev_bird_count = 0
+    last_publish_time = 0.0
 
     try:
         while True:
-            # 1fps 유지: FRAME_INTERVAL(1초)마다 추론 수행
             now = time.monotonic()
             elapsed = now - last_processed
             if elapsed < FRAME_INTERVAL:
                 await asyncio.sleep(FRAME_INTERVAL - elapsed)
                 continue
 
-            # 추론 시점에 최신 프레임 복사본 획득
             frame = reader.get()
             if frame is None:
                 logger.warning("프레임 없음 - 스트림 대기 중...")
@@ -123,22 +124,29 @@ async def main():
             h, w = frame.shape[:2]
             logger.info(f"프레임 수신 OK | 해상도: {w}x{h} | CAM_ID: {CAM_ID}")
 
-            # 객체 탐지 수행
-            # 탐지 결과는 1280x720 기준 정규화 좌표로 반환된다
             detections = detector.detect(frame)
-            # class_id 0(bird)만 필터링, 1(boar)은 저장/발행 제외
             bird_detections = [d for d in detections if d["class_id"] == 0]
-            if bird_detections:
-                logger.info(f"조류 탐지: {len(bird_detections)}개 | {bird_detections}")
+            curr_bird_count = len(bird_detections)
 
-                # 탐지된 경우 비동기로 핸들러 호출
-                # handle_detection 내부는 동기 처리이며
-                # MinIO 업로드 완료 후 Kafka 발행 순서를 보장한다
+            should_publish = False
+            if prev_bird_count == 0 and curr_bird_count > 0:
+                should_publish = True
+                logger.info(f"세션 시작: {curr_bird_count}마리 탐지")
+            elif curr_bird_count > 0 and (now - last_publish_time >= PUBLISH_INTERVAL):
+                should_publish = True
+            elif prev_bird_count > 0 and curr_bird_count == 0:
+                logger.info("세션 종료: 새 사라짐")
+
+            prev_bird_count = curr_bird_count
+
+            if should_publish and bird_detections:
+                logger.info(f"조류 탐지 발행: {curr_bird_count}개")
                 task = asyncio.create_task(
                     handle_detection(CAM_ID, frame, bird_detections)
                 )
                 pending_tasks.add(task)
                 task.add_done_callback(pending_tasks.discard)
+                last_publish_time = now
 
     except asyncio.CancelledError:
         logger.info("종료 신호 수신")
