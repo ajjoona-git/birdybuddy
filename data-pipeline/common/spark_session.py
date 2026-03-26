@@ -139,13 +139,16 @@ def get_streaming_spark_session(
     Returns:
         SparkSession 인스턴스
     """
+    merged_configs = {"spark.cores.max": spark_config.STREAMING_MAX_CORES}
+    if extra_configs:
+        merged_configs.update(extra_configs)
     return _build_spark_session(
         app_name=app_name,
         master=master,
         checkpoint_path=checkpoint_path,
         shuffle_partitions=shuffle_partitions,
         log_level=log_level,
-        extra_configs=extra_configs,
+        extra_configs=merged_configs,
         **spark_options,
     )
 
