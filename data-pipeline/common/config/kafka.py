@@ -13,6 +13,7 @@ class KafkaConfig:
     BOOTSTRAP_SERVERS: str = os.getenv("KAFKA_BOOTSTRAP_SERVERS", "localhost:9094")
     RADAR_TOPIC: str = os.getenv("KAFKA_RADAR_TOPIC", "radar.events")
     RADAR_TRANSFORMED_TOPIC: str = os.getenv("KAFKA_RADAR_TRANSFORMED_TOPIC", "radar.transformed")
+    RADAR_TRANSFORMED_HDFS_TOPIC: str = os.getenv("KAFKA_RADAR_TRANSFORMED_HDFS_TOPIC", "radar.transformed.hdfs")
     DETECTION_TOPIC: str = os.getenv(
         "KAFKA_DETECTION_TOPIC",
         os.getenv("KAFKA_VIDEO_TOPIC", "bird.detection"),
@@ -22,6 +23,7 @@ class KafkaConfig:
     # Consumer Group IDs
     GROUP_RADAR_RAW_ARCHIVER: str = "spark-radar-raw-archiver"
     GROUP_RADAR_TRANSFORMER: str = "spark-radar-transformer"
+    GROUP_RADAR_TRANSFORMED_ARCHIVER: str = "spark-radar-transformed-archiver"
 
 
 kafka_config = KafkaConfig()

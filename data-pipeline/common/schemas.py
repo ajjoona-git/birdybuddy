@@ -45,6 +45,7 @@ RADAR_RAW_SCHEMA = StructType([
 RADAR_TRANSFORMED_SCHEMA = StructType([
     StructField("sensor_id", IntegerType(), False),
     StructField("track_id", IntegerType(), True),
+    StructField("timestamp", StringType(), False),           # ISO 8601 문자열
     StructField("x", DoubleType(), False),                   # 2D X 좌표 (m)
     StructField("y", DoubleType(), False),                   # 2D Y 좌표 (m)
     StructField("altitude", DoubleType(), True),             # 고도 (m)

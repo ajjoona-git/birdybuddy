@@ -110,10 +110,13 @@ def run_coordinate_transformer(spark: SparkSession):
     from confluent_kafka import Producer as KafkaProducer
     _producer = KafkaProducer({"bootstrap.servers": kafka_config.BOOTSTRAP_SERVERS})
     _topic = kafka_config.RADAR_TRANSFORMED_TOPIC
+    _hdfs_topic = kafka_config.RADAR_TRANSFORMED_HDFS_TOPIC
 
     def _write_batch(batch_df, batch_id):
-        """micro-batch 내 전체 track을 배열 1건으로 묶어서 Kafka에 produce"""
-        rows = batch_df.select("sensor_id", "track_id", "x", "y", "altitude").collect()
+        """micro-batch 내 전체 track을 배열 1건으로 묶어서 Kafka에 produce (백엔드용)
+        + 개별 메시지+timestamp로 HDFS 토픽에 produce (HDFS 아카이빙용)
+        """
+        rows = batch_df.select("sensor_id", "track_id", "timestamp", "x", "y", "altitude").collect()
         if not rows:
             return
 
@@ -127,8 +130,22 @@ def run_coordinate_transformer(spark: SparkSession):
             }
             for r in rows
         ]
+        # 백엔드용 배치 메시지
         message = json.dumps({"sensor_id": sensor_id, "tracks": tracks})
         _producer.produce(_topic, value=message.encode("utf-8"))
+
+        # HDFS 아카이빙용 개별 메시지 (timestamp 포함)
+        for r in rows:
+            hdfs_message = json.dumps({
+                "sensor_id": r["sensor_id"],
+                "track_id": r["track_id"],
+                "timestamp": str(r["timestamp"]),
+                "x": r["x"],
+                "y": r["y"],
+                "altitude": r["altitude"],
+            })
+            _producer.produce(_hdfs_topic, value=hdfs_message.encode("utf-8"))
+
         _producer.flush()
 
     # 체크포인트 경로

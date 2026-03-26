@@ -45,10 +45,10 @@ public class RadarHeatmapJob {
         this.spark    = spark;
         String namenode = getEnv("HDFS_NAMENODE_URL", "hdfs://namenode:9000");
         this.hdfsRadar  = namenode + getEnv("HDFS_RADAR_PATH", "/data/radar");
-        this.minLat = Double.parseDouble(getEnv("RADAR_LAT_MIN", "36.60"));
-        this.maxLat = Double.parseDouble(getEnv("RADAR_LAT_MAX", "36.80"));
-        this.minLon = Double.parseDouble(getEnv("RADAR_LON_MIN", "126.38"));
-        this.maxLon = Double.parseDouble(getEnv("RADAR_LON_MAX", "126.58"));
+        this.minLat = Double.parseDouble(getEnv("RADAR_LAT_MIN", "-5000"));
+        this.maxLat = Double.parseDouble(getEnv("RADAR_LAT_MAX", "5000"));
+        this.minLon = Double.parseDouble(getEnv("RADAR_LON_MIN", "-5000"));
+        this.maxLon = Double.parseDouble(getEnv("RADAR_LON_MAX", "5000"));
     }
 
     record Period(String type, Timestamp start, Timestamp end) {}

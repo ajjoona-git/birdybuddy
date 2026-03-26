@@ -30,7 +30,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspa
 
 from common.config import kafka_config, hdfs_config, spark_config
 from common.spark_session import get_streaming_spark_session
-from common.schemas import RADAR_RAW_SCHEMA
+from common.schemas import RADAR_TRANSFORMED_SCHEMA
 
 # 스트리밍 설정
 TRIGGER_INTERVAL = "10 seconds"
@@ -59,8 +59,8 @@ def run_archiver(spark: SparkSession):
         spark.readStream
         .format("kafka")
         .option("kafka.bootstrap.servers", kafka_config.BOOTSTRAP_SERVERS)
-        .option("subscribe", kafka_config.RADAR_TOPIC)
-        .option("kafka.group.id", kafka_config.GROUP_RADAR_RAW_ARCHIVER)
+        .option("subscribe", kafka_config.RADAR_TRANSFORMED_HDFS_TOPIC)
+        .option("kafka.group.id", kafka_config.GROUP_RADAR_TRANSFORMED_ARCHIVER)
         .option("startingOffsets", "latest")
         .option("failOnDataLoss", "false")
         .load()
@@ -70,8 +70,10 @@ def run_archiver(spark: SparkSession):
     parsed_df = (
         kafka_df
         .selectExpr("CAST(value AS STRING) as json_str")
-        .select(from_json(col("json_str"), RADAR_RAW_SCHEMA).alias("data"))
+        .select(from_json(col("json_str"), RADAR_TRANSFORMED_SCHEMA).alias("data"))
         .select("data.*")
+        .withColumnRenamed("x", "latitude")
+        .withColumnRenamed("y", "longitude")
     )
 
     # timestamp 컬럼 변환 및 파티션 컬럼 추가
@@ -107,7 +109,7 @@ def run_archiver(spark: SparkSession):
     )
 
     print("RadarHDFSArchiver 시작")
-    print(f"  - Kafka: {kafka_config.BOOTSTRAP_SERVERS}/{kafka_config.RADAR_TOPIC}")
+    print(f"  - Kafka: {kafka_config.BOOTSTRAP_SERVERS}/{kafka_config.RADAR_TRANSFORMED_HDFS_TOPIC}")
     print(f"  - HDFS: {output_path}")
     print(f"  - Checkpoint: {checkpoint_path}")
     print(f"  - Trigger: {TRIGGER_INTERVAL}")
