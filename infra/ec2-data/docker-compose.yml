@@ -251,24 +251,6 @@ services:
       - data-net
     restart: always
 
-  cctv-ingest:
-    image: ${REGISTRY_URL}:data-pipeline
-    container_name: birdybuddy-cctv-ingest
-    env_file: ../../data-pipeline/.env
-    command: ["python", "-m", "jobs.cctv_ingest"]
-    depends_on:
-      kafka:
-        condition: service_healthy
-      namenode:
-        condition: service_healthy
-      datanode:
-        condition: service_healthy
-      spark-master:
-        condition: service_started
-    networks:
-      - data-net
-    restart: always
-
 volumes:
   kafka_data:
   hdfs_name:

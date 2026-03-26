@@ -30,8 +30,6 @@ app:
   kafka:
     detection-topic: ${KAFKA_DETECTION_TOPIC:bird.detection}
     radar-transformed-topic: ${KAFKA_RADAR_TRANSFORMED_TOPIC:radar.transformed}
-  media-proxy:
-    public-whep-base-url: ${MEDIA_PROXY_PUBLIC_WHEP_BASE_URL}
   weather:
     kma:
       api-hub-base-url: ${KMA_API_HUB_BASE_URL:https://apihub.kma.go.kr}

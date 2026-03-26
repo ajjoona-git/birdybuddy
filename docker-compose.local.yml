@@ -190,21 +190,6 @@ services:
       kafka:
         condition: service_healthy
 
-  cctv-ingest:
-    build:
-      context: ./data-pipeline
-    container_name: birdybuddy-cctv-ingest
-    command: ["python", "-m", "jobs.cctv_ingest"]
-    volumes:
-      - ./data-pipeline:/app
-    env_file:
-      - ./data-pipeline/.env
-    depends_on:
-      postgres:
-        condition: service_healthy
-      kafka:
-        condition: service_healthy
-
 volumes:
   postgres_data:
   minio_data:
