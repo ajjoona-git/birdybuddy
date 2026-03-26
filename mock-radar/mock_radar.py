@@ -241,9 +241,11 @@ def run(csv_path: str, bootstrap: str, topic: str, sensor_id: int, speed: float)
             # absolute_sec: 날짜+시간을 고려한 절대 초 (여러 날짜 데이터 지원)
             cur_sec = int(row["absolute_sec"])
             if prev_sec is not None and cur_sec > prev_sec:
-                sleep_sec = (cur_sec - prev_sec) / speed # 원본 데이터의 초 차이를 재생 배속에 맞게 나눠서 실제 sleep 시간 계산. # 예: 2초 차이 데이터인데 speed=10이면 0.2초만 쉼.
+                sleep_sec = (cur_sec - prev_sec) / speed
+                # 큰 gap은 1초로 제한 (데이터 없는 구간 빠르게 스킵)
+                sleep_sec = min(sleep_sec, 1.0)
                 if sleep_sec > 0:
-                    time.sleep(sleep_sec) # 필요한 만큼 대기해서 "실시간처럼" 재생.
+                    time.sleep(sleep_sec)
             prev_sec = cur_sec
 
             # ── JSON 메시지 빌드 ──
