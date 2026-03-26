@@ -53,6 +53,7 @@ def _build_spark_session(
         builder
         .config("spark.driver.memory", spark_config.DRIVER_MEMORY)
         .config("spark.executor.memory", spark_config.EXECUTOR_MEMORY)
+        .config("spark.cores.max", spark_config.MAX_CORES)
     )
 
     if checkpoint_path:
@@ -139,16 +140,13 @@ def get_streaming_spark_session(
     Returns:
         SparkSession 인스턴스
     """
-    merged_configs = {"spark.cores.max": spark_config.STREAMING_MAX_CORES}
-    if extra_configs:
-        merged_configs.update(extra_configs)
     return _build_spark_session(
         app_name=app_name,
         master=master,
         checkpoint_path=checkpoint_path,
         shuffle_partitions=shuffle_partitions,
         log_level=log_level,
-        extra_configs=merged_configs,
+        extra_configs=extra_configs,
         **spark_options,
     )
 
