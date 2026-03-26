@@ -18,6 +18,7 @@ logger = logging.getLogger(__name__)
 
 MEDIA_PROXY_URL = os.environ["MEDIA_PROXY_URL"]
 CAM_ID = int(os.environ["CAM_ID"])
+AIRPORT_ID = int(os.environ["AIRPORT_ID"])
 MODEL_PATH = os.environ.get("MODEL_PATH", "weights/best.tflite")
 TARGET_FPS = 1
 FRAME_INTERVAL = 1.0 / TARGET_FPS
@@ -84,7 +85,7 @@ class LatestFrameReader:
 
 
 async def main():
-    rtsp_url = f"{MEDIA_PROXY_URL}/{CAM_ID}"
+    rtsp_url = f"{MEDIA_PROXY_URL}/airport-{AIRPORT_ID}/camera-{CAM_ID}"
     logger.info(f"RTSP 연결 시도: {rtsp_url}")
 
     # TFLite 모델 초기화

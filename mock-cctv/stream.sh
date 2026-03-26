@@ -6,7 +6,7 @@ PATH_ID=${AIRPORT_ID}
 FPS=${CCTV_FPS}
 INPUT_FILE="cctv.mp4"
 
-TARGET_URL="${PROXY_URL}/${PATH_ID}"
+TARGET_URL="${PROXY_URL}/airport-${AIRPORT_ID}/camera-${CAM_ID}"
 
 echo "========================================"
 echo "[mock-cctv] 스트리밍 시작"
