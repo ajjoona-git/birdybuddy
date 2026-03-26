@@ -25,7 +25,7 @@ public class SseService {
 
     private static final long TIMEOUT = 30 * 60 * 1000L; // 30분
     private static final double RADAR_RADIUS = 5000.0; // 레이더 최대 탐지 거리 (m)
-    private static final long BATCH_INTERVAL_MS = 500L; // 배치 전송 간격 (ms)
+    private static final long BATCH_INTERVAL_MS = 1000L; // 배치 전송 간격 (1초)
 
     private final Map<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
     private final AtomicLong idGenerator = new AtomicLong();
