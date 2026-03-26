@@ -3,8 +3,9 @@ import { useEffect } from 'react';
 import { useTimeStore } from '../store/timeStore';
 
 export const useTime = () => {
+  const { fetchServerTime, tick } = useTimeStore();
+
   useEffect(() => {
-    const { fetchServerTime, tick } = useTimeStore();
     fetchServerTime();
 
     const syncInterval = setInterval(fetchServerTime, 60 * 60 * 1000); //1시간마다 서버 시간 동기화

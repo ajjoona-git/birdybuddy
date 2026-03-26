@@ -17,8 +17,8 @@ export const getCctvMap = async (): Promise<CctvMapResponse> => {
 export const getCctvLogs = async (
   cctvId: number | string,
   limit: number,
-): Promise<CctvLogResponse[]> => {
-  const resp = await axiosInstance.get<CctvLogResponse[]>(
+): Promise<CctvLogResponse> => {
+  const resp = await axiosInstance.get<CctvLogResponse>(
     '/api/cctv/short/logs',
     {
       params: { cctvId, limit },

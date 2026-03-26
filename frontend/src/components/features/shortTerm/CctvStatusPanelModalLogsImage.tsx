@@ -31,7 +31,7 @@ export const CctvStatusPanelModalLogsImage = ({
                 alt="detection"
                 className="block w-full"
             />
-            {detections?.map((detection) => {
+            {detections.map((detection) => {
                 const boxStyle = scaleDetectionBox(detection, frameWidth, frameHeight);
                 return (
                     <div
