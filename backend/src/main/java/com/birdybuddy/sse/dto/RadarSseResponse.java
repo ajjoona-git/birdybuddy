@@ -14,6 +14,6 @@ public record RadarSseResponse(
             Integer birdId,
             Double x,
             Double y,
-            Double z
+            Integer z
     ) {}
 }

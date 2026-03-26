@@ -146,13 +146,14 @@ def load_csv(csv_path: str | None = None):
         1. COLUMN_RENAME에 정의된 컬럼만 선택하여 읽기
         2. 한글 컬럼명을 영문으로 변환
         3. 정수형 필드 타입 변환 (track_id, target_class 등)
-        4. corrected_sec 기준 시간순 정렬
+        4. absolute_sec 계산 (날짜+시간 기반 절대 초)
+        5. absolute_sec 기준 시간순 정렬
 
     Args:
         csv_path: 레이더 CSV 파일 경로
 
     Returns:
-        pd.DataFrame: 전처리 완료된 레이더 데이터
+        pd.DataFrame: 전처리 완료된 레이더 데이터 (absolute_sec 컬럼 포함)
     """
     logger.info("CSV 로드 중: %s", csv_path)
 
@@ -166,8 +167,15 @@ def load_csv(csv_path: str | None = None):
     for col in int_cols:
         df[col] = df[col].astype(int) # 위 컬럼들을 float -> int로 변환.
 
-    # 보정시간_초 기준 정렬 (시간순)
-    df.sort_values("corrected_sec", inplace=True) 
+    # 날짜+시간 기준 절대 초 계산 (여러 날짜 데이터 지원)
+    # 기준일(첫 번째 날짜)로부터의 경과 초
+    base_date = df[["year", "month", "day"]].drop_duplicates().sort_values(["year", "month", "day"]).iloc[0]
+    df["absolute_sec"] = (
+        (df["day"] - base_date["day"]) * 86400 + df["corrected_sec"]
+    )
+
+    # 절대 초 기준 정렬 (날짜+시간순)
+    df.sort_values("absolute_sec", inplace=True)
     df.reset_index(drop=True, inplace=True)
 
     logger.info("로드 완료: %s rows", f"{len(df):,}")
@@ -178,19 +186,19 @@ def make_timestamp(row, base_original: float, base_now: datetime) -> str:
     """
     원본 CSV 시각을 현재 시각 기준으로 리베이스.
 
-    CSV의 corrected_sec 값과 첫 번째 행의 시각 차이를 계산하여,
+    CSV의 absolute_sec 값과 첫 번째 행의 시각 차이를 계산하여,
     현재 시각(base_now)에 해당 차이를 더한 타임스탬프를 생성한다.
     이를 통해 과거 데이터를 현재 시점 기준으로 재생할 수 있다.
 
     Args:
-        row: DataFrame의 한 행 (corrected_sec 컬럼 필요)
-        base_original: CSV 첫 번째 행의 corrected_sec 값
+        row: DataFrame의 한 행 (absolute_sec 컬럼 필요)
+        base_original: CSV 첫 번째 행의 absolute_sec 값
         base_now: 발행 시작 시점의 현재 시각 (UTC)
 
     Returns:
         str: ISO 8601 형식의 타임스탬프 문자열 (예: "2024-01-01T12:00:00+00:00")
     """
-    delta_sec = row["corrected_sec"] - base_original
+    delta_sec = row["absolute_sec"] - base_original
     ts = base_now.timestamp() + delta_sec
     return datetime.fromtimestamp(ts, tz=timezone.utc).isoformat()
 
@@ -217,7 +225,7 @@ def run(csv_path: str, bootstrap: str, topic: str, sensor_id: int, speed: float)
     df = load_csv(csv_path)
     producer = build_producer(bootstrap)
 
-    base_original = df.iloc[0]["corrected_sec"]
+    base_original = df.iloc[0]["absolute_sec"]
     base_now = datetime.now(timezone.utc)
 
     total = len(df)
@@ -230,11 +238,14 @@ def run(csv_path: str, bootstrap: str, topic: str, sensor_id: int, speed: float)
     try:
         for idx, row in df.iterrows():
             # ── 시간 조절: 같은 초 → 즉시 발행, 다른 초 → sleep ──
-            cur_sec = int(row["corrected_sec"])
+            # absolute_sec: 날짜+시간을 고려한 절대 초 (여러 날짜 데이터 지원)
+            cur_sec = int(row["absolute_sec"])
             if prev_sec is not None and cur_sec > prev_sec:
-                sleep_sec = (cur_sec - prev_sec) / speed # 원본 데이터의 초 차이를 재생 배속에 맞게 나눠서 실제 sleep 시간 계산. # 예: 2초 차이 데이터인데 speed=10이면 0.2초만 쉼.
+                sleep_sec = (cur_sec - prev_sec) / speed
+                # 큰 gap은 1초로 제한 (데이터 없는 구간 빠르게 스킵)
+                sleep_sec = min(sleep_sec, 1.0)
                 if sleep_sec > 0:
-                    time.sleep(sleep_sec) # 필요한 만큼 대기해서 "실시간처럼" 재생.
+                    time.sleep(sleep_sec)
             prev_sec = cur_sec
 
             # ── JSON 메시지 빌드 ──
