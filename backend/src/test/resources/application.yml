@@ -17,6 +17,7 @@ spring:
 app:
   kafka:
     detection-topic: bird.detection
+    radar-transformed-topic: radar.transformed
 
 MINIO_ENDPOINT: http://localhost:9000
 MINIO_ACCESS_KEY: admin

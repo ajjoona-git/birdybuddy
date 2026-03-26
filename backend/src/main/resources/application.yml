@@ -32,6 +32,17 @@ app:
     radar-transformed-topic: ${KAFKA_RADAR_TRANSFORMED_TOPIC:radar.transformed}
   media-proxy:
     public-whep-base-url: ${MEDIA_PROXY_PUBLIC_WHEP_BASE_URL}
+  weather:
+    kma:
+      api-hub-base-url: ${KMA_API_HUB_BASE_URL:https://apihub.kma.go.kr}
+      auth-key: ${KMA_API_HUB_AUTH_KEY:}
+      airport-icao-code: ${KMA_AIRPORT_ICAO_CODE:RKSI}
+      airport-station-code: ${KMA_AIRPORT_STATION_CODE:113}
+      amos-lookback-minutes: ${KMA_AMOS_LOOKBACK_MINUTES:10}
+      metar-num-of-rows: ${KMA_METAR_NUM_OF_ROWS:1}
+      cache-ttl-minutes: ${KMA_CACHE_TTL_MINUTES:60}
+      connect-timeout-millis: ${KMA_CONNECT_TIMEOUT_MILLIS:5000}
+      read-timeout-millis: ${KMA_READ_TIMEOUT_MILLIS:12000}
 
 server:
   port: 8080

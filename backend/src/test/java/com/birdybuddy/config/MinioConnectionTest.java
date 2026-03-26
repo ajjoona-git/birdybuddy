@@ -7,19 +7,18 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-/**
- * MinIO 연결 테스트 — 로컬 MinIO 컨테이너가 실행 중이어야 합니다.
- * 실행 전: docker compose -f docker-compose.local.yml up -d minio
- */
 class MinioConnectionTest {
 
     private final MinioClient client = MinioClient.builder()
-            .endpoint("http://localhost:9000")
-            .credentials("admin", "adminpassword")
+            .endpoint(resolveProperty("MINIO_ENDPOINT", "http://localhost:9000"))
+            .credentials(
+                    resolveProperty("MINIO_ACCESS_KEY", "admin"),
+                    resolveProperty("MINIO_SECRET_KEY", "adminpassword")
+            )
             .build();
 
     @Test
-    void 버킷_생성_및_존재_확인() throws Exception {
+    void bucketCanBeCreatedAndChecked() throws Exception {
         String bucket = "birdybuddy-test";
 
         if (!client.bucketExists(BucketExistsArgs.builder().bucket(bucket).build())) {
@@ -27,6 +26,20 @@ class MinioConnectionTest {
         }
 
         boolean exists = client.bucketExists(BucketExistsArgs.builder().bucket(bucket).build());
-        assertTrue(exists, "버킷이 존재해야 합니다");
+        assertTrue(exists, "MinIO bucket should exist after creation.");
+    }
+
+    private String resolveProperty(String key, String fallback) {
+        String systemValue = System.getProperty(key);
+        if (systemValue != null && !systemValue.isBlank()) {
+            return systemValue;
+        }
+
+        String envValue = System.getenv(key);
+        if (envValue != null && !envValue.isBlank()) {
+            return envValue;
+        }
+
+        return fallback;
     }
 }
