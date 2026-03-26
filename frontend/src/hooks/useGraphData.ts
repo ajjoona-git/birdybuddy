@@ -4,7 +4,7 @@ import type { MergedGraphData, GraphResponse } from '../types/graph';
 import { getCctvTrends } from '../api/cctvService';
 import { getRadarTrends } from '../api/radarService';
 
-type Granularity = 'HOUR' | 'DAY' | 'MONTH' | 'YEAR';
+export type Granularity = 'HOUR' | 'DAY' | 'MONTH' | 'YEAR';
 
 interface UseGraphDataReturn {
   data: MergedGraphData[];
@@ -49,26 +49,49 @@ export const useGraphData = (): UseGraphDataReturn => {
     setIsLoading(true);
     setError(null);
 
-    const [cctvResult, radarResult] = await Promise.allSettled([
-      getCctvTrends(granularity),
-      getRadarTrends(granularity),
-    ]);
+    console.log(`📈 [GraphData] ${granularity} 데이터 요청 시작`);
 
-    const cctvResponse =
-      cctvResult.status === 'fulfilled' ? cctvResult.value : null;
-    const radarResponse =
-      radarResult.status === 'fulfilled' ? radarResult.value : null;
+    try {
+      const [cctvResult, radarResult] = await Promise.allSettled([
+        getCctvTrends(granularity),
+        getRadarTrends(granularity),
+      ]);
 
-    if (!cctvResponse && !radarResponse) {
-      const cctvError =
-        cctvResult.status === 'rejected' ? cctvResult.reason : null;
-      setError(cctvError ?? new Error('데이터를 불러오지 못했습니다.'));
+      const cctvResponse =
+        cctvResult.status === 'fulfilled' ? cctvResult.value : null;
+      const radarResponse =
+        radarResult.status === 'fulfilled' ? radarResult.value : null;
+
+      // 개별 데이터 수신 로그
+      if (cctvResponse)
+        console.log('📈 [GraphData] CCTV 데이터 수신 성공:', cctvResponse);
+      if (radarResponse)
+        console.log('📈 [GraphData] Radar 데이터 수신 성공:', radarResponse);
+
+      if (!cctvResponse && !radarResponse) {
+        const cctvError =
+          cctvResult.status === 'rejected' ? cctvResult.reason : null;
+        const radarError =
+          radarResult.status === 'rejected' ? radarResult.reason : null;
+
+        console.error('📈 [GraphData] 모든 데이터 요청 실패:', {
+          cctv: cctvError,
+          radar: radarError,
+        });
+
+        setError(
+          cctvError ?? radarError ?? new Error('데이터를 불러오지 못했습니다.'),
+        );
+        return;
+      }
+
+      setData(mergeGraphData(cctvResponse, radarResponse));
+    } catch (err) {
+      console.error('📈 [GraphData] 예상치 못한 오류:', err);
+      setError(err instanceof Error ? err : new Error('알 수 없는 오류가 발생했습니다.'));
+    } finally {
       setIsLoading(false);
-      return;
     }
-
-    setData(mergeGraphData(cctvResponse, radarResponse));
-    setIsLoading(false);
   }, [granularity]);
 
   useEffect(() => {
