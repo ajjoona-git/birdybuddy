@@ -346,6 +346,14 @@ augment-radar-data:
     - echo "=== 레이더 데이터 증강 시작 ==="
     - echo "기간 ${YEARS}년 (~ ${END_DATE})"
     - ssh $EC2_USER@$EC2_DATA_HOST "test -f $CSV_PATH && echo 'CSV 파일 확인 완료' || (echo 'ERROR radar.csv 파일이 없습니다' && exit 1)"
+    - echo "=== docker-compose.yml 업데이트 및 컨테이너 재시작 ==="
+    - scp infra/ec2-data/docker-compose.yml $EC2_USER@$EC2_DATA_HOST:$DEPLOY_DIR/infra/ec2-data/docker-compose.yml
+    - ssh $EC2_USER@$EC2_DATA_HOST "
+        cd $DEPLOY_DIR/infra/ec2-data &&
+        REGISTRY_URL=$REGISTRY_URL EC2_DATA_IP=$EC2_DATA_HOST docker compose up -d --no-deps spark-worker spark-batch"
+    - echo "=== 컨테이너 볼륨 마운트 확인 ==="
+    - ssh $EC2_USER@$EC2_DATA_HOST "docker inspect birdybuddy-spark-batch --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{println}}{{end}}'"
+    - ssh $EC2_USER@$EC2_DATA_HOST "docker inspect birdybuddy-spark-worker --format '{{range .Mounts}}{{.Source}} -> {{.Destination}}{{println}}{{end}}'"
     - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-namenode hdfs dfs -mkdir -p /data/radar/raw && docker exec birdybuddy-namenode hdfs dfs -chmod -R 777 /data/radar"
     - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-spark-batch python -m jobs.radar_augment --csv /data/radar.csv --hdfs --end-date $END_DATE --years $YEARS"
     - ssh $EC2_USER@$EC2_DATA_HOST "docker exec birdybuddy-namenode hdfs dfs -ls /data/radar/raw | head -20"
