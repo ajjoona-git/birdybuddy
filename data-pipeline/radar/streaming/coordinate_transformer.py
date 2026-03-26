@@ -51,7 +51,7 @@ def create_spark_session() -> SparkSession:
         CHECKPOINT_SUBDIR
     )
     return get_streaming_spark_session(
-        app_name="RadarCoordinateTransformer",
+        app_name="birdybuddy-radar-stream",
         checkpoint_path=checkpoint_path,
     )
 

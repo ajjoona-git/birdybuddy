@@ -45,7 +45,7 @@ def create_spark_session() -> SparkSession:
         CHECKPOINT_SUBDIR
     )
     return get_streaming_spark_session(
-        app_name="RadarHDFSArchiver",
+        app_name="birdybuddy-radar-archiver",
         checkpoint_path=checkpoint_path,
     )
 
