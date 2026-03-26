@@ -340,7 +340,7 @@ augment-radar-data:
   timeout: 12h
   variables:
     END_DATE: "2026-03-26"
-    YEARS: "3"
+    YEARS: "1"
     CSV_PATH: "/home/ubuntu/birdybuddy/mock-radar/radar.csv"
   script:
     - echo "=== 레이더 데이터 증강 시작 ==="
@@ -353,7 +353,7 @@ augment-radar-data:
     - echo "=== 증강 전용 컨테이너 실행 ==="
     - ssh $EC2_USER@$EC2_DATA_HOST "
         docker run --rm
-          --network birdybuddy-data-net
+          --network data-net
           --name birdybuddy-radar-augment
           -v $CSV_PATH:/data/radar.csv:ro
           -e SPARK_MASTER=spark://spark-master:7077
