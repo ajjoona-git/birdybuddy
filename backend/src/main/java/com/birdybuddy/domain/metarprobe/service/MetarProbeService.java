@@ -23,7 +23,7 @@ public class MetarProbeService {
     private String authKey;
 
     public MetarProbeResponse fetch(String icao, String dataType, Integer pageNo, Integer numOfRows) {
-        String requestedUrl = UriComponentsBuilder.fromHttpUrl(apiHubBaseUrl)
+        String url = UriComponentsBuilder.fromHttpUrl(apiHubBaseUrl)
                 .path("/api/typ02/openApi/AmmIwxxmService/getMetar")
                 .queryParam("pageNo", pageNo)
                 .queryParam("numOfRows", numOfRows)
@@ -35,7 +35,7 @@ public class MetarProbeService {
 
         String rawResponse = restClientBuilder.build()
                 .get()
-                .uri(requestedUrl)
+                .uri(url)
                 .retrieve()
                 .body(String.class);
 
@@ -51,7 +51,6 @@ public class MetarProbeService {
         }
 
         return new MetarProbeResponse(
-                requestedUrl,
                 icao,
                 dataType,
                 pageNo,
