@@ -237,7 +237,7 @@ services:
     image: ${REGISTRY_URL}:data-pipeline
     container_name: birdybuddy-spark-stream
     env_file: ../../data-pipeline/.env
-    command: ["python", "-m", "jobs.cctv_ingest"]
+    command: ["python3", "-m", "jobs.cctv_ingest"]
     depends_on:
       kafka:
         condition: service_healthy
@@ -256,7 +256,7 @@ services:
     image: ${REGISTRY_URL}:data-pipeline
     container_name: birdybuddy-spark-radar-archiver
     env_file: ../../data-pipeline/.env
-    command: ["python", "-m", "radar.streaming.hdfs_archiver"]
+    command: ["python3", "-m", "radar.streaming.hdfs_archiver"]
     depends_on:
       kafka:
         condition: service_healthy
