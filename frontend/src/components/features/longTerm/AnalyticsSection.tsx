@@ -41,7 +41,7 @@ export const AnalyticsSection = () => {
             <p className="text-text-secondary">데이터를 불러오지 못했습니다.</p>
             <button
               onClick={refetch}
-              className="bg-bg-tertiary border-border-secondary text-text-primary rounded-2xl rounded-md border px-4 py-1.5 text-sm hover:opacity-80"
+              className="bg-bg-tertiary border-border-secondary text-text-primary rounded-md border px-4 py-1.5 text-sm hover:opacity-80"
             >
               다시 시도
             </button>
