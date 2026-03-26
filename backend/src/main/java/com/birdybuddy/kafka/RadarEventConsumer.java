@@ -19,24 +19,13 @@ public class RadarEventConsumer {
             containerFactory = "radarEventListenerContainerFactory"
     )
     public void consume(RadarEventMessage message) {
-        if (!isValid(message)) {
-            log.warn("Skip invalid radar event: sensorId={}, trackId={}",
-                    message == null ? null : message.getSensorId(),
-                    message == null ? null : message.getTrackId());
+        if (message == null || message.getSensorId() == null || message.getTracks() == null) {
+            log.warn("Skip invalid radar batch event");
             return;
         }
 
-        sseService.pushRadarUpdate(message);
-        log.debug("Delivered radar update: sensorId={}, trackId={}, x={}, y={}, altitude={}",
-                message.getSensorId(), message.getTrackId(),
-                message.getX(), message.getY(), message.getAltitude());
-    }
-
-    private boolean isValid(RadarEventMessage message) {
-        return message != null
-                && message.getSensorId() != null
-                && message.getTrackId() != null
-                && message.getX() != null
-                && message.getY() != null;
+        sseService.pushRadarBatch(message);
+        log.debug("Delivered radar batch: sensorId={}, tracks={}",
+                message.getSensorId(), message.getTracks().size());
     }
 }
