@@ -353,7 +353,7 @@ augment-radar-data:
     - echo "=== 증강 전용 컨테이너 실행 ==="
     - ssh $EC2_USER@$EC2_DATA_HOST "
         docker run --rm
-          --network data-net
+          --network ec2-data_data-net
           --name birdybuddy-radar-augment
           -v $CSV_PATH:/data/radar.csv:ro
           -e SPARK_MASTER=spark://spark-master:7077
