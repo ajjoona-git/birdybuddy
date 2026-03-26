@@ -204,6 +204,7 @@ services:
     image: ${REGISTRY_URL}:mock-radar
     container_name: birdybuddy-mock-radar
     command: ["python", "mock_radar.py", "/data/radar.csv"]
+    env_file: ../../mock-radar/.env
     volumes:
       - /home/ubuntu/birdybuddy/mock-radar/radar.csv:/data/radar.csv:ro
     depends_on:
