@@ -251,6 +251,25 @@ services:
       - data-net
     restart: always
 
+  # ── Radar Coordinate Transformer (Driver → Spark Cluster) ────────
+  spark-radar-stream:
+    image: ${REGISTRY_URL}:data-pipeline
+    container_name: birdybuddy-spark-radar-stream
+    hostname: spark-radar-stream
+    env_file: ../../data-pipeline/.env
+    environment:
+      - PYTHONPATH=/app
+      - SPARK_MASTER=spark://spark-master:7077
+    command: ["python", "-m", "radar.streaming.coordinate_transformer"]
+    depends_on:
+      kafka:
+        condition: service_healthy
+      spark-master:
+        condition: service_started
+    networks:
+      - data-net
+    restart: always
+
 volumes:
   kafka_data:
   hdfs_name:
