@@ -126,14 +126,16 @@ async def main():
             # 객체 탐지 수행
             # 탐지 결과는 1280x720 기준 정규화 좌표로 반환된다
             detections = detector.detect(frame)
-            if detections:
-                logger.info(f"객체 탐지: {len(detections)}개 | {detections}")
+            # class_id 0(bird)만 필터링, 1(boar)은 저장/발행 제외
+            bird_detections = [d for d in detections if d["class_id"] == 0]
+            if bird_detections:
+                logger.info(f"조류 탐지: {len(bird_detections)}개 | {bird_detections}")
 
                 # 탐지된 경우 비동기로 핸들러 호출
                 # handle_detection 내부는 동기 처리이며
                 # MinIO 업로드 완료 후 Kafka 발행 순서를 보장한다
                 task = asyncio.create_task(
-                    handle_detection(CAM_ID, frame, detections)
+                    handle_detection(CAM_ID, frame, bird_detections)
                 )
                 pending_tasks.add(task)
                 task.add_done_callback(pending_tasks.discard)
