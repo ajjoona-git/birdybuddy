@@ -113,10 +113,10 @@ def run_coordinate_transformer(spark: SparkSession):
 
     def _write_batch(batch_df, batch_id):
         """micro-batch 내 전체 track을 배열 1건으로 묶어서 Kafka에 produce"""
-        if batch_df.isEmpty():
+        rows = batch_df.select("sensor_id", "track_id", "x", "y", "altitude").collect()
+        if not rows:
             return
 
-        rows = batch_df.select("sensor_id", "track_id", "x", "y", "altitude").collect()
         sensor_id = rows[0]["sensor_id"]
         tracks = [
             {
