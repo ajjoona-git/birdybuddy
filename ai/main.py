@@ -22,6 +22,7 @@ AIRPORT_ID = int(os.environ["AIRPORT_ID"])
 MODEL_PATH = os.environ.get("MODEL_PATH", "weights/best.tflite")
 TARGET_FPS = 1
 FRAME_INTERVAL = 1.0 / TARGET_FPS
+PUBLISH_INTERVAL = 5.0
 
 
 class LatestFrameReader:
@@ -101,6 +102,8 @@ async def main():
     # 종료 시 진행 중인 태스크를 모두 완료 후 종료한다
     pending_tasks: set[asyncio.Task] = set()
     last_processed = 0.0
+    last_published = 0.0
+    prev_bird_count = 0
 
     try:
         while True:
@@ -128,12 +131,27 @@ async def main():
             detections = detector.detect(frame)
             # class_id 0(bird)만 필터링, 1(boar)은 저장/발행 제외
             bird_detections = [d for d in detections if d["class_id"] == 0]
-            if bird_detections:
-                logger.info(f"조류 탐지: {len(bird_detections)}개 | {bird_detections}")
+            bird_count = len(bird_detections)
 
-                # 탐지된 경우 비동기로 핸들러 호출
-                # handle_detection 내부는 동기 처리이며
-                # MinIO 업로드 완료 후 Kafka 발행 순서를 보장한다
+            # 세션 기반 이벤트 발행
+            # 0→N: 세션 시작, 즉시 발행
+            # N→M: 세션 유지, 5초 간격 발행
+            # N→0: 세션 종료, 발행 안 함
+            should_publish = False
+            if bird_count > 0 and prev_bird_count == 0:
+                should_publish = True
+                logger.info(f"세션 시작: {bird_count}마리 탐지")
+            elif bird_count > 0 and (now - last_published) >= PUBLISH_INTERVAL:
+                should_publish = True
+            elif bird_count == 0 and prev_bird_count > 0:
+                logger.info("세션 종료: 조류 미탐지")
+
+            prev_bird_count = bird_count
+
+            if should_publish:
+                logger.info(f"조류 탐지: {bird_count}개 | {bird_detections}")
+                last_published = now
+
                 task = asyncio.create_task(
                     handle_detection(CAM_ID, frame, bird_detections)
                 )
