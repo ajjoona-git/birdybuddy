@@ -36,6 +36,8 @@ services:
     restart: always
     command: server /data --console-address ":9001"
     env_file: .env
+    environment:
+      - MINIO_SERVER_URL=${MINIO_SERVER_URL}
     ports:
       - "9000:9000"   # S3 API
       - "9001:9001"   # Web Console
