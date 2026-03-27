@@ -9,7 +9,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
@@ -39,7 +38,7 @@ public class StorageService {
             }
             return getPresignedUrl(bucketName, objectPath.substring(1));
         } catch (Exception e) {
-            log.warn("MinIO presigned URL generation failed, returning stored path: {}", storedPath, e);
+            log.warn("MinIO presigned URL 생성 실패, 원본 경로를 사용합니다: {}", storedPath, e);
             return storedPath;
         }
     }
@@ -50,7 +49,7 @@ public class StorageService {
 
     private String getPresignedUrl(String bucketName, String objectPath) {
         try {
-            String presignedUrl = minioClient.getPresignedObjectUrl(
+            String url = minioClient.getPresignedObjectUrl(
                     GetPresignedObjectUrlArgs.builder()
                             .bucket(bucketName)
                             .object(objectPath)
@@ -58,53 +57,15 @@ public class StorageService {
                             .expiry(1, TimeUnit.HOURS)
                             .build()
             );
-            return rewriteToPublicEndpoint(presignedUrl);
+            if (publicEndpoint != null && !publicEndpoint.isBlank()) {
+                URI internal = URI.create(url);
+                String internalBase = internal.getScheme() + "://" + internal.getHost()
+                        + (internal.getPort() != -1 ? ":" + internal.getPort() : "");
+                url = url.replace(internalBase, publicEndpoint);
+            }
+            return url;
         } catch (Exception e) {
             throw new RuntimeException("Failed to generate presigned URL: " + objectPath, e);
         }
-    }
-
-    private String rewriteToPublicEndpoint(String presignedUrl) {
-        if (publicEndpoint == null || publicEndpoint.isBlank()) {
-            return presignedUrl;
-        }
-
-        try {
-            URI signedUri = URI.create(presignedUrl);
-            URI publicUri = URI.create(publicEndpoint);
-            String rewrittenPath = mergePath(publicUri.getPath(), signedUri.getPath());
-
-            return new URI(
-                    publicUri.getScheme(),
-                    signedUri.getUserInfo(),
-                    publicUri.getHost(),
-                    publicUri.getPort(),
-                    rewrittenPath,
-                    signedUri.getQuery(),
-                    signedUri.getFragment()
-            ).toString();
-        } catch (IllegalArgumentException | URISyntaxException e) {
-            log.warn("Failed to rewrite MinIO presigned URL to public endpoint: {}", publicEndpoint, e);
-            return presignedUrl;
-        }
-    }
-
-    private String mergePath(String basePath, String signedPath) {
-        String normalizedBase = normalizeBasePath(basePath);
-        String normalizedSigned = signedPath == null || signedPath.isBlank() ? "" : signedPath;
-
-        if (normalizedBase.isEmpty()) {
-            return normalizedSigned;
-        }
-        return normalizedBase + normalizedSigned;
-    }
-
-    private String normalizeBasePath(String path) {
-        if (path == null || path.isBlank() || "/".equals(path)) {
-            return "";
-        }
-
-        String normalized = path.startsWith("/") ? path : "/" + path;
-        return normalized.endsWith("/") ? normalized.substring(0, normalized.length() - 1) : normalized;
     }
 }
