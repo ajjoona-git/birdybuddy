@@ -57,15 +57,7 @@ export const HeatmapSectionArea = ({
       min: 0,
       max: maxCount,
       inRange: {
-        color: [
-          '#ffffff',
-          '#add8e6',
-          '#4682b4',
-          '#ffff00',
-          '#ff8c00',
-          '#ff4500',
-          '#ff0000',
-        ],
+        color: ['#ffffff', '#ffb6c1', '#ff69b4', '#ff1493', '#c71585'],
       },
     },
     series: [

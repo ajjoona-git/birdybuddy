@@ -17,7 +17,7 @@ export const useHeatmap = () => {
         console.log('[Heatmap] API 응답 전체:', data);
         if (data && data.birds) {
           console.log('[Heatmap] birds 데이터 개수:', data.birds.length);
-          console.log('[Heatmap] birds 첫 10개:', data.birds.slice(0, 10));
+          console.log('[Heatmap] birds 전체 데이터:', data.birds);
           setHeatmapData(data.birds);
         } else {
           console.warn('[Heatmap] birds 데이터 없음. data:', data);
