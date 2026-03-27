@@ -78,8 +78,13 @@ FROM generate_series(0, 23) h;
 
 -- ============================================================
 -- 5. long_term_radar_heatmap
---    10km×10km 그리드(100×100), 반경 5km 원 내 데이터
---    가우시안 분포: 중심(50,50)에 집중, 가장자리로 갈수록 감소
+--    도래지 5곳 클러스터 패턴 (현실적 분포)
+--    클러스터 위치 (grid 좌표, 원점 50,50 기준):
+--      A (32, 38) - 대형 도래지
+--      B (66, 62) - 중형 도래지
+--      C (44, 72) - 소형 도래지
+--      D (71, 33) - 중형 도래지
+--      E (28, 58) - 소형 도래지
 --    3 periods × 3 altitudes = 9 조합
 -- ============================================================
 INSERT INTO long_term_radar_heatmap (
@@ -102,21 +107,42 @@ SELECT
     ROUND((-5000 + (gy + 1)   * 100)::numeric, 2) AS max_lat,
     ROUND((-5000 + (gx + 1)   * 100)::numeric, 2) AS max_lon,
     GREATEST(1, (
-        p.scale * a.alt_factor
-        * EXP(-((gx - 50)^2 + (gy - 50)^2)::float / (2 * 18^2))
-        * (0.8 + random() * 0.4)
+        (
+            -- A: 대형 도래지 (32,38), 반경 넓음
+            p.scale * a.alt_factor * 1.0
+            * EXP(-((gx-32)^2 + (gy-38)^2)::float / (2 * 7^2))
+            +
+            -- B: 중형 도래지 (66,62)
+            p.scale * a.alt_factor * 0.7
+            * EXP(-((gx-66)^2 + (gy-62)^2)::float / (2 * 5^2))
+            +
+            -- C: 소형 도래지 (44,72)
+            p.scale * a.alt_factor * 0.4
+            * EXP(-((gx-44)^2 + (gy-72)^2)::float / (2 * 4^2))
+            +
+            -- D: 중형 도래지 (71,33)
+            p.scale * a.alt_factor * 0.6
+            * EXP(-((gx-71)^2 + (gy-33)^2)::float / (2 * 6^2))
+            +
+            -- E: 소형 도래지 (28,58)
+            p.scale * a.alt_factor * 0.3
+            * EXP(-((gx-28)^2 + (gy-58)^2)::float / (2 * 3^2))
+            +
+            -- 배경 노이즈
+            random() * p.scale * 0.03
+        )
     )::INT) AS bird_count
 FROM generate_series(0, 99) gx
 CROSS JOIN generate_series(0, 99) gy
 CROSS JOIN (VALUES
-    ('DAY',   NOW() - INTERVAL '1 day',   NOW(), 80),
-    ('MONTH', NOW() - INTERVAL '30 days', NOW(), 200),
-    ('YEAR',  NOW() - INTERVAL '365 days',NOW(), 500)
+    ('DAY',   NOW() - INTERVAL '1 day',    NOW(), 80),
+    ('MONTH', NOW() - INTERVAL '30 days',  NOW(), 200),
+    ('YEAR',  NOW() - INTERVAL '365 days', NOW(), 500)
 ) AS p(period_type, agg_start, agg_end, scale)
 CROSS JOIN (VALUES
-    (1000, 0.6),
-    (3000, 0.85),
-    (5000, 1.0)
+    (1000, 0.55),
+    (3000, 0.80),
+    (5000, 1.00)
 ) AS a(alt, alt_factor)
 WHERE (gx - 50)^2 + (gy - 50)^2 <= 50^2;
 
