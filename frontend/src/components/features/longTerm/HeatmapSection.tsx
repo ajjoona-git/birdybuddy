@@ -16,7 +16,7 @@ const altitudes = [
 ];
 
 export const HeatmapSection = () => {
-  const { periodSelect, heightSelect } = useHeatmap();
+  const { heatmapData, periodSelect, heightSelect } = useHeatmap();
 
   const periodDropdown: DropdownMenu = {
     items: periods,
@@ -45,7 +45,7 @@ export const HeatmapSection = () => {
       />
       <div className="flex h-full w-full items-center justify-center p-2">
         <div className="relative flex aspect-5/4 w-full items-center justify-center rounded-lg bg-[url(/maps/radarMap.png)] bg-cover">
-          <HeatmapSectionArea />
+          <HeatmapSectionArea heatmapData={heatmapData} />
         </div>
       </div>
     </div>
