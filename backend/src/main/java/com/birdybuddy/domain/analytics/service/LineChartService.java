@@ -74,7 +74,7 @@ public class LineChartService {
             .findBySensorTypeOrderByYearAscMonthAscDayAscHourAsc(sensorType)
             .stream()
             .map(r -> TrendsDataItem.builder()
-                .key(String.format("%02d", r.getHour()))
+                .key(String.format("%d-%02d-%02dT%02d", r.getYear(), r.getMonth(), r.getDay(), r.getHour()))
                 .label(String.format("%02d:00", r.getHour()))
                 .count(r.getBirdCount())
                 .build())
