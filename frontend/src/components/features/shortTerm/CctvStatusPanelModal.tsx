@@ -18,12 +18,20 @@ interface CctvModalProps {
 export function CctvStatusPanelModal({ cctvId, onClose }: CctvModalProps) {
   const logs = useCctvLogs(cctvId);
   const streamTargetCctvId = 1;
+  const staticVideoMap: Record<number, string> = {
+    2: '/video/video1.mp4',
+    3: '/video/video2.mp4',
+    4: '/video/video3.mp4',
+  };
+  const staticVideoSrc = staticVideoMap[cctvId] ?? null;
   const [hlsUrl, setHlsUrl] = useState<string | null>(null);
   const [streamInfoError, setStreamInfoError] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const { isLoading, error } = useStream({ hlsUrl, videoRef });
 
   useEffect(() => {
+    if (staticVideoSrc) return;
+
     let isMounted = true;
 
     setHlsUrl(null);
@@ -46,7 +54,7 @@ export function CctvStatusPanelModal({ cctvId, onClose }: CctvModalProps) {
     return () => {
       isMounted = false;
     };
-  }, [cctvId, streamTargetCctvId]);
+  }, [cctvId, staticVideoSrc, streamTargetCctvId]);
 
   const playbackError = streamInfoError ?? error;
 
@@ -79,13 +87,25 @@ export function CctvStatusPanelModal({ cctvId, onClose }: CctvModalProps) {
                   Loading stream...
                 </div>
               )}
-              <video
-                ref={videoRef}
-                autoPlay
-                playsInline
-                muted
-                className={`aspect-video w-full rounded-sm bg-black object-contain ${playbackError || isLoading || hlsUrl === null ? 'hidden' : ''}`}
-              />
+              {staticVideoSrc ? (
+                <video
+                  src={staticVideoSrc}
+                  autoPlay
+                  loop
+                  playsInline
+                  muted
+                  controls
+                  className="aspect-video w-full rounded-sm bg-black object-contain"
+                />
+              ) : (
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  muted
+                  className={`aspect-video w-full rounded-sm bg-black object-contain ${playbackError || isLoading || hlsUrl === null ? 'hidden' : ''}`}
+                />
+              )}
             </div>
           </div>
           {/* 로그 조회하는 영역 */}
