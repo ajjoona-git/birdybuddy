@@ -1,7 +1,11 @@
 import ReactECharts from 'echarts-for-react';
-import { useHeatmap } from '../../../hooks/useHeatmap';
 import { useMemo } from 'react';
 import { circularHeatmap } from '../../../utils/heatmapUtils';
+import type { RadarHeatmapData } from '../../../types/radar';
+
+interface HeatmapSectionAreaProps {
+  heatmapData: RadarHeatmapData[];
+}
 
 // 더미데이터 보여주는 로직 혹시 몰라서 살려둠
 // interface heatmapData {
@@ -25,9 +29,9 @@ import { circularHeatmap } from '../../../utils/heatmapUtils';
 // const centerY = 49;
 // const radius = 50;
 
-export const HeatmapSectionArea = () => {
-  const { heatmapData } = useHeatmap();
-
+export const HeatmapSectionArea = ({
+  heatmapData,
+}: HeatmapSectionAreaProps) => {
   const processedData = useMemo(() => {
     return circularHeatmap(heatmapData);
   }, [heatmapData]);
@@ -49,9 +53,9 @@ export const HeatmapSectionArea = () => {
     visualMap: {
       show: false,
       min: 0,
-      max: 350,
+      max: 10000,
       inRange: {
-        color: ['#ffffff', '#4682b4', '#ffff00', '#ff8c00', '#ff0000'],
+        color: ['#ffffff', '#add8e6', '#4682b4', '#ffff00', '#ff8c00', '#ff4500', '#ff0000'],
       },
     },
     series: [

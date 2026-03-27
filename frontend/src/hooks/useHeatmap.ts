@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { getRadarHeatmap } from '../api/radarService';
 import type { RadarHeatmapData } from '../types/radar';
 
-export type HeatmapPeriod = 'DAY' | 'MONTH' | 'YEAR' | 'HOUR';
+export type HeatmapPeriod = 'DAY' | 'MONTH' | 'YEAR';
 export type HeatmapHeight = 1000 | 3000 | 5000;
 
 export const useHeatmap = () => {
@@ -11,10 +11,16 @@ export const useHeatmap = () => {
   const [height, setHeight] = useState<HeatmapHeight>(1000);
 
   useEffect(() => {
+    console.log('[Heatmap] 요청 파라미터:', { period, height });
     getRadarHeatmap(period, height)
       .then((data) => {
+        console.log('[Heatmap] API 응답 전체:', data);
         if (data && data.birds) {
+          console.log('[Heatmap] birds 데이터 개수:', data.birds.length);
+          console.log('[Heatmap] birds 첫 10개:', data.birds.slice(0, 10));
           setHeatmapData(data.birds);
+        } else {
+          console.warn('[Heatmap] birds 데이터 없음. data:', data);
         }
       })
       .catch((error) => {
