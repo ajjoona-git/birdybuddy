@@ -271,7 +271,7 @@ def start(spark: SparkSession):
 
 def main() -> None:
     spark = get_streaming_spark_session(
-        app_name="birdybuddy-cctv-ingest",
+        app_name="birdybuddy-cctv-stream",
         checkpoint_path=spark_config.CHECKPOINT_VIDEO_PATH,
     )
     query = start(spark)
