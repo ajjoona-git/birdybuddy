@@ -11,9 +11,6 @@ public class MinioConfig {
     @Value("${MINIO_ENDPOINT}")
     private String endpoint;
 
-    @Value("${MINIO_PUBLIC_ENDPOINT:}")
-    private String publicEndpoint;
-
     @Value("${MINIO_ACCESS_KEY}")
     private String accessKey;
 
@@ -24,16 +21,6 @@ public class MinioConfig {
     public MinioClient minioClient() {
         return MinioClient.builder()
                 .endpoint(endpoint)
-                .credentials(accessKey, secretKey)
-                .build();
-    }
-
-    @Bean
-    public MinioClient presignedMinioClient() {
-        String presignEndpoint = (publicEndpoint != null && !publicEndpoint.isBlank())
-                ? publicEndpoint : endpoint;
-        return MinioClient.builder()
-                .endpoint(presignEndpoint)
                 .credentials(accessKey, secretKey)
                 .build();
     }
