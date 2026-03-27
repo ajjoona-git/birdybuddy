@@ -20,7 +20,7 @@ const LongTermPage = () => {
       </div>
 
       <div className="bg-bg-secondary border-border-primary flex min-h-0 flex-col rounded-lg border p-4 lg:col-span-1">
-        <BirdInfoSection month={2} />
+        <BirdInfoSection month={3} />
       </div>
     </div>
   );
