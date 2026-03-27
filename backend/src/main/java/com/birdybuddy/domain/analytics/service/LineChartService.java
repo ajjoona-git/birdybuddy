@@ -8,7 +8,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -70,15 +75,26 @@ public class LineChartService {
     }
 
     private TrendsResponse buildHour(SensorType sensorType) {
-        List<TrendsDataItem> data = hourRepo
+        Map<String, Long> counts = hourRepo
             .findBySensorTypeOrderByYearAscMonthAscDayAscHourAsc(sensorType)
             .stream()
-            .map(r -> TrendsDataItem.builder()
-                .key(String.format("%d-%02d-%02dT%02d", r.getYear(), r.getMonth(), r.getDay(), r.getHour()))
-                .label(String.format("%02d:00", r.getHour()))
-                .count(r.getBirdCount())
-                .build())
-            .toList();
+            .collect(Collectors.toMap(
+                r -> String.format("%d-%02d-%02dT%02d", r.getYear(), r.getMonth(), r.getDay(), r.getHour()),
+                r -> r.getBirdCount()
+            ));
+
+        LocalDateTime end   = LocalDateTime.now().truncatedTo(ChronoUnit.HOURS);
+        LocalDateTime start = end.minusHours(23);
+        List<TrendsDataItem> data = new ArrayList<>(24);
+        for (LocalDateTime cursor = start; !cursor.isAfter(end); cursor = cursor.plusHours(1)) {
+            String key = String.format("%d-%02d-%02dT%02d",
+                    cursor.getYear(), cursor.getMonthValue(), cursor.getDayOfMonth(), cursor.getHour());
+            data.add(TrendsDataItem.builder()
+                .key(key)
+                .label(String.format("%02d:00", cursor.getHour()))
+                .count(counts.getOrDefault(key, 0L))
+                .build());
+        }
         return build(sensorType, "hour", 24, data);
     }
 
