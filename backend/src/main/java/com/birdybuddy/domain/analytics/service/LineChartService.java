@@ -75,7 +75,7 @@ public class LineChartService {
     }
 
     private TrendsResponse buildHour(SensorType sensorType) {
-        Map<String, Long> counts = hourRepo
+        Map<String, Integer> counts = hourRepo
             .findBySensorTypeOrderByYearAscMonthAscDayAscHourAsc(sensorType)
             .stream()
             .collect(Collectors.toMap(
@@ -92,7 +92,7 @@ public class LineChartService {
             data.add(TrendsDataItem.builder()
                 .key(key)
                 .label(String.format("%02d:00", cursor.getHour()))
-                .count(counts.getOrDefault(key, 0L))
+                .count(counts.getOrDefault(key, 0))
                 .build());
         }
         return build(sensorType, "hour", 24, data);
