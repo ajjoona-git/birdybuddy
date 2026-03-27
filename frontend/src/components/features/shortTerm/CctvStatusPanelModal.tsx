@@ -82,7 +82,9 @@ export function CctvStatusPanelModal({ cctvId, onClose }: CctvModalProps) {
                   {playbackError}
                 </div>
               )}
-              {!playbackError && (isLoading || hlsUrl === null) && (
+              {!staticVideoSrc &&
+                !playbackError &&
+                (isLoading || hlsUrl === null) && (
                 <div className="flex aspect-video items-center justify-center text-white">
                   Loading stream...
                 </div>
@@ -94,7 +96,6 @@ export function CctvStatusPanelModal({ cctvId, onClose }: CctvModalProps) {
                   loop
                   playsInline
                   muted
-                  controls
                   className="aspect-video w-full rounded-sm bg-black object-contain"
                 />
               ) : (

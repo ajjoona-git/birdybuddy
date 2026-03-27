@@ -32,8 +32,10 @@ interface HeatmapSectionAreaProps {
 export const HeatmapSectionArea = ({
   heatmapData,
 }: HeatmapSectionAreaProps) => {
-  const processedData = useMemo(() => {
-    return circularHeatmap(heatmapData);
+  const { processedData, maxCount } = useMemo(() => {
+    const processed = circularHeatmap(heatmapData);
+    const max = Math.max(...heatmapData.map((d) => d.count), 1);
+    return { processedData: processed, maxCount: max };
   }, [heatmapData]);
 
   const option = {
@@ -53,9 +55,17 @@ export const HeatmapSectionArea = ({
     visualMap: {
       show: false,
       min: 0,
-      max: 10000,
+      max: maxCount,
       inRange: {
-        color: ['#ffffff', '#add8e6', '#4682b4', '#ffff00', '#ff8c00', '#ff4500', '#ff0000'],
+        color: [
+          '#ffffff',
+          '#add8e6',
+          '#4682b4',
+          '#ffff00',
+          '#ff8c00',
+          '#ff4500',
+          '#ff0000',
+        ],
       },
     },
     series: [
@@ -68,7 +78,7 @@ export const HeatmapSectionArea = ({
   };
 
   return (
-    <div className="abolute aspect-square h-[80%] p-2">
+    <div className="absolute aspect-square h-[80%] p-2">
       <ReactECharts option={option} style={{ height: '100%', width: '100%' }} />
     </div>
   );
