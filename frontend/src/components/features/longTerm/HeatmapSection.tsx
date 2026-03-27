@@ -39,7 +39,7 @@ export const HeatmapSection = () => {
   return (
     <div className="flex h-full min-h-0 w-full flex-col gap-2">
       <Title
-        title="히트맵"
+        title="조류 이동 히트맵"
         fontSize="text-xl"
         dropdowns={[periodDropdown, altitudeDropdown]}
       />
