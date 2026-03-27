@@ -12,7 +12,7 @@ export const CctvSection = () => {
 
   return (
     <div className="flex h-full flex-col gap-2">
-      <Title title="CCTV 보고서" fontSize="text-xl" />
+      <Title title="금주의 CCTV 통계" fontSize="text-xl" />
       <div className="flex h-full flex-col gap-2 p-2">
         {CctvReports.map((item: CctvReport) => (
           <CctvSectionReport
