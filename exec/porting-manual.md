@@ -13,19 +13,44 @@
 5. [프로덕션 배포 (EC2 2-Node 구성)](#5-프로덕션-배포-ec2-2-node-구성)
 6. [각 서비스 개별 빌드](#6-각-서비스-개별-빌드)
 7. [서비스별 포트 정리](#7-서비스별-포트-정리)
-8. [트러블슈팅](#8-트러블슈팅)
+8. [외부 서비스 정보](#8-외부-서비스-정보)
+9. [DB 덤프 및 초기 데이터](#9-db-덤프-및-초기-데이터)
+10. [시연 시나리오](#10-시연-시나리오)
+11. [트러블슈팅](#11-트러블슈팅)
 
 ---
 
 ## 1. 시스템 요구사항
 
+### 공통 (Docker 기반 배포 권장)
+
 | 항목 | 버전 |
 |---|---|
 | Docker | 24.0 이상 |
 | Docker Compose | v2.20 이상 |
-| Java (로컬 빌드 시) | JDK 21 |
-| Node.js (로컬 빌드 시) | 20.x |
-| Python (로컬 실행 시) | 3.11 |
+
+### 로컬 직접 빌드/실행 시
+
+| 서비스 | 런타임 | 버전 | 빌드 도구 |
+|---|---|---|---|
+| Backend | JDK | 21 (Eclipse Temurin 권장) | Gradle 8.12 |
+| Frontend | Node.js | 20.x (LTS) | Vite (npm 내장) |
+| AI Worker | Python | 3.11 | pip |
+| Data Pipeline | Python | 3.11 | pip |
+| Mock CCTV | Python | 3.11 | pip |
+| Mock Radar | Python | 3.11 | pip |
+
+### 인프라 컴포넌트 (Docker 이미지 기준)
+
+| 컴포넌트 | Docker 이미지 | 버전 |
+|---|---|---|
+| PostgreSQL | `postgres:15-alpine` | 15 |
+| MinIO | `minio/minio` | RELEASE.2024-10-02T17-50-41Z |
+| Kafka (KRaft) | `apache/kafka` | 4.2.0 |
+| HDFS NameNode/DataNode | `apache/hadoop` | 3 |
+| Spark Master/Worker | `bitnami/spark` | 3 |
+| Nginx | `nginx:alpine` | latest-alpine |
+| MediaMTX | `bluenviron/mediamtx` | latest |
 
 ---
 
@@ -40,10 +65,18 @@ S14P21A206/
 ├── mock-radar/            # 가상 레이더 엣지 센서 — CSV 기반 Kafka 발행
 ├── data-pipeline/         # PySpark 배치/스트림 잡 — 집계·히트맵·아카이빙
 ├── infra/
-│   ├── ec2-app/           # EC2 #1 배포 구성 (Frontend, Backend, PostgreSQL, MinIO)
-│   └── ec2-data/          # EC2 #2 배포 구성 (Kafka, HDFS, Spark, AI, Mock, Media Proxy)
+│   ├── ec2-app/           # EC2 App 노드 배포 구성 (Frontend, Backend, PostgreSQL, MinIO)
+│   │   ├── docker-compose.yml
+│   │   ├── .env.example
+│   │   ├── nginx/
+│   │   └── postgresql/    # init.sql, mock_data.sql
+│   └── ec2-data/          # EC2 Data 노드 배포 구성 (Kafka, HDFS, Spark, AI, Mock, Media Proxy)
+│       ├── docker-compose.yml
+│       ├── .env.example
+│       └── init-hdfs.sh
 ├── docker-compose.local.yml  # 로컬 전체 통합 실행
-└── docs/
+└── exec/
+    └── porting-manual.md  # 이 문서
 ```
 
 ---
@@ -88,10 +121,16 @@ KAFKA_BOOTSTRAP_SERVERS=kafka:9092          # 로컬/ec2-data 내부
 KAFKA_DETECTION_TOPIC=bird.detection
 KAFKA_RADAR_TRANSFORMED_TOPIC=radar.transformed
 
-# 기상청 API
-KMA_API_HUB_AUTH_KEY=<기상청 API 인증키>
-KMA_AIRPORT_ICAO_CODE=RKTP
-KMA_AIRPORT_STATION_CODE=<공항 관측소 코드>
+# 기상청 API Hub
+KMA_API_HUB_BASE_URL=https://apihub.kma.go.kr
+KMA_API_HUB_AUTH_KEY=<기상청 API 인증키>        # 8. 외부 서비스 정보 참고
+KMA_AIRPORT_ICAO_CODE=RKTP                      # 서산공항 ICAO 코드
+KMA_AIRPORT_STATION_CODE=<공항 관측소 코드>      # 서산공항: 129
+KMA_AMOS_LOOKBACK_MINUTES=10
+KMA_METAR_NUM_OF_ROWS=1
+KMA_CACHE_TTL_MINUTES=60
+KMA_CONNECT_TIMEOUT_MILLIS=5000
+KMA_READ_TIMEOUT_MILLIS=12000
 
 TZ=Asia/Seoul
 ```
@@ -252,6 +291,9 @@ MinIO                      AI Worker (YOLO)
                            Data Pipeline (Spark Jobs)
 ```
 
+> **기동 순서: EC2 Data 노드 먼저 → EC2 App 노드 순으로 기동해야 합니다.**
+> Backend가 Kafka(Data 노드)에 연결을 시도하기 때문입니다.
+
 ### 5-1. 이미지 빌드 및 GitLab Registry 푸시
 
 GitLab CI/CD를 통해 자동 빌드·푸시되지만, 수동으로 진행할 경우:
@@ -340,6 +382,12 @@ bash init-hdfs.sh
 
 ### 6-1. Backend (Spring Boot)
 
+- **빌드 도구**: Gradle 8.12
+- **JDK**: 21 (Eclipse Temurin 권장)
+- **프레임워크**: Spring Boot 3.4.3
+- **주요 의존성**: Spring Web, Spring Data JPA, Spring Kafka, MinIO SDK 8.5.17, Lombok, PostgreSQL Driver
+- **산출물**: `build/libs/` 아래 JAR 파일
+
 ```bash
 cd backend
 
@@ -353,11 +401,16 @@ java -jar build/libs/*.jar
 docker build -t birdybuddy-backend .
 ```
 
-- 빌드 도구: Gradle 8.12
-- JDK: 21
-- 산출물: `build/libs/` 아래 JAR 파일
+**DB 연결 설정 파일**: `backend/src/main/resources/application.yml`
+- `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` 환경 변수로 주입
+- JPA DDL: `validate` 모드 (스키마는 `infra/ec2-app/postgresql/init.sql`로 사전 생성)
 
 ### 6-2. Frontend (React + TypeScript)
+
+- **런타임**: Node.js 20.x (LTS)
+- **번들러**: Vite
+- **프레임워크**: React 18 + TypeScript
+- **빌드 산출물**: `dist/` (Nginx로 서빙)
 
 ```bash
 cd frontend
@@ -376,11 +429,13 @@ npm run build
 docker build -t birdybuddy-frontend .
 ```
 
-- Node.js: 20.x
-- 번들러: Vite
-- 빌드 산출물: `dist/`
+**환경 변수 주입**: 빌드 시 `frontend/.env` (또는 `frontend/.env.production`) 의 `VITE_*` 변수가 번들에 포함됩니다.
 
 ### 6-3. AI Worker (FastAPI + YOLO)
+
+- **런타임**: Python 3.11
+- **주요 라이브러리**: `opencv-python-headless==4.9.0.80`, `tflite-runtime==2.14.0`, `minio==7.2.7`, `confluent-kafka==2.6.1`, `numpy==1.26.4`
+- **YOLO 모델**: `ai/weights/best.tflite` (TFLite 포맷, Git 저장소에 포함)
 
 ```bash
 cd ai
@@ -399,11 +454,10 @@ python main.py
 docker build -t birdybuddy-ai .
 ```
 
-- Python: 3.11
-- YOLO 모델: `weights/best.tflite` (TFLite 포맷)
-- 모델 파일은 Git에 포함됨
-
 ### 6-4. Data Pipeline (PySpark)
+
+- **런타임**: Python 3.11
+- **주요 라이브러리**: `pyspark==4.0.2`, `confluent-kafka==2.6.1`, `psycopg[binary]==3.2.10`, `python-dotenv==1.0.0`, `schedule==1.2.2`
 
 ```bash
 cd data-pipeline
@@ -462,6 +516,8 @@ docker build -t birdybuddy-mock-radar .
 | HDFS DataNode UI | 9864 | Hadoop DataNode 웹 UI |
 | Spark Master UI | 8080 | Spark Master 웹 UI |
 | Media Proxy HLS | 8888 | HLS 스트리밍 |
+| Media Proxy WebRTC | 8889 | WebRTC 스트리밍 |
+| Media Proxy RTSP | 8554 | RTSP 스트리밍 |
 
 ### EC2 App 노드
 
@@ -469,13 +525,137 @@ docker build -t birdybuddy-mock-radar .
 |---|---|---|
 | Frontend (HTTP) | 80 | Nginx |
 | Frontend (HTTPS) | 443 | Nginx (SSL) |
+| Backend | 8080 | Spring Boot REST API |
 | PostgreSQL | 5430 | DB |
 | MinIO API | 9000 | S3 API |
 | MinIO Console | 9001 | 웹 콘솔 |
 
 ---
 
-## 8. 트러블슈팅
+## 8. 외부 서비스 정보
+
+### 8-1. 기상청 API Hub (Korea Meteorological Administration)
+
+프로젝트에서 사용하는 유일한 외부 API입니다. 공항 기상 정보(METAR, AMOS)를 조회합니다.
+
+| 항목 | 내용 |
+|---|---|
+| 서비스명 | 기상청 API Hub |
+| 용도 | 공항 기상 정보 조회 (METAR, 지상 관측) — 프론트엔드 대시보드 표시용 |
+| 가입 URL | https://apihub.kma.go.kr |
+| 인증 방식 | API Key (쿼리 파라미터 `authKey`) |
+| 사용 API | - `/api/typ01/url/nwp_inf.php` (METAR) <br> - `/api/typ01/url/amos_inf.php` (AMOS 지상관측) |
+
+**API Key 발급 절차:**
+1. https://apihub.kma.go.kr 에서 회원가입
+2. 로그인 후 "API 신청" → 원하는 API 선택 후 활용 신청
+3. 승인 후 마이페이지에서 인증키 확인
+4. `backend/.env`의 `KMA_API_HUB_AUTH_KEY`에 발급받은 인증키 입력
+
+**서산공항 관련 코드:**
+
+| 항목 | 값 |
+|---|---|
+| ICAO 코드 | `RKTP` |
+| 관측소 코드 (AMOS) | `129` |
+
+> 기상 데이터는 MVP에서 화면 표시 전용이며 AI 모델 입력으로는 사용하지 않습니다.
+
+---
+
+## 9. DB 덤프 및 초기 데이터
+
+### 9-1. 스키마 초기화
+
+PostgreSQL 컨테이너 기동 시 `infra/ec2-app/postgresql/init.sql`이 자동 실행되어 테이블이 생성됩니다.
+
+```bash
+# 수동 실행이 필요한 경우
+docker exec -i birdybuddy-postgres psql -U <POSTGRES_USER> -d birdybuddy < infra/ec2-app/postgresql/init.sql
+```
+
+### 9-2. 목업 데이터 주입
+
+장기 분석 대시보드 시연을 위한 목업 데이터는 `infra/ec2-app/postgresql/mock_data.sql`에 포함되어 있습니다.
+
+```bash
+# PostgreSQL 컨테이너 실행 후
+docker exec -i birdybuddy-postgres psql -U <POSTGRES_USER> -d birdybuddy < infra/ec2-app/postgresql/mock_data.sql
+```
+
+**포함 데이터:**
+
+| 테이블 | 내용 |
+|---|---|
+| `line_chart_year` | 연도별 조류 탐지 건수 (2023~2026, RADAR/CCTV) |
+| `line_chart_month` | 월별 탐지 건수 (최근 12개월) |
+| `line_chart_day` | 일별 탐지 건수 (최근 30일, 랜덤 생성) |
+| `line_chart_hour` | 시간대별 탐지 건수 (최근 48시간, 새벽·저녁 활동 패턴) |
+| `long_term_radar_heatmap` | 레이더 히트맵 집계 (DAY/MONTH/YEAR × 고도 3단계) |
+| `angle_insight` | 카메라별 조류 탐지 오프셋 분석 (카메라 1~4) |
+
+> 목업 데이터는 스키마 생성(`init.sql`) 이후에 주입해야 합니다.
+
+---
+
+## 10. 시연 시나리오
+
+### 전제 조건
+
+- 모든 서비스 정상 기동 완료
+- Mock CCTV, Mock Radar 컨테이너 실행 중 (실시간 데이터 발행)
+- DB에 목업 데이터 주입 완료 (`mock_data.sql`)
+
+---
+
+### 시나리오 1 — 실시간 모니터링 대시보드
+
+**목적**: 조류 탐지 이벤트가 실시간으로 지도에 표시되고 알림이 발생함을 확인
+
+1. 브라우저에서 서비스 메인 URL 접속 (`http://<EC2_APP_IP>` 또는 `http://localhost:3000`)
+2. **메인 대시보드** 화면 확인
+   - 공항 지도(Map) 영역에 레이더 탐지 포인트가 실시간으로 표시됨
+   - 좌측 또는 상단 패널에 탐지 레벨(L1 탐지 / L2 주의 / L3 경보) 카드 확인
+3. **조류 탐지 이벤트 카드** 확인
+   - Mock CCTV에서 탐지 이벤트 발행 시 이벤트 카드 자동 생성
+   - 카드에는 크롭된 증거 이미지(MinIO URL), 탐지 레벨, 발생 시각 표시
+4. **레이더 포인트** 확인
+   - Mock Radar가 Kafka로 발행한 데이터가 지도 위 점으로 표시됨
+   - 고도에 따라 포인트 색상이 다르게 표시됨 (저고도: 파랑 → 고고도: 빨강)
+5. **CCTV 스트림 선택**
+   - 지도 위 카메라 아이콘 클릭
+   - 우측 또는 팝업에 WebRTC 라이브 영상 스트림 재생 확인
+   - 스트림 종료 시 영상 중단 확인 (온디맨드 방식)
+
+---
+
+### 시나리오 2 — 장기 분석 대시보드
+
+**목적**: 누적 데이터 기반의 트렌드 차트와 히트맵이 정상 렌더링됨을 확인
+
+1. 메인 화면에서 **장기 분석(Long-term Analysis)** 메뉴 또는 탭 클릭
+2. **트렌드 라인 차트** 확인
+   - 연/월/일/시간 단위 탭 전환하여 각 집계 데이터 차트 확인
+   - RADAR와 CCTV 계열을 토글하여 개별 확인 가능
+3. **레이더 히트맵** 확인
+   - 기간 필터(일/월/연) 변경 후 히트맵 분포 변화 확인
+   - 고도 필터(1000m / 3000m / 5000m) 변경 후 히트맵 색상 밀도 변화 확인
+4. **카메라 앵글 인사이트** 확인
+   - 카메라별 탐지 비율 및 오프셋 방향 시각화 확인
+
+---
+
+### 시나리오 3 — 기상 정보 표시
+
+**목적**: 기상청 API를 통한 공항 기상 정보가 표시됨을 확인
+
+1. 대시보드 상단 또는 사이드바의 **기상 정보** 위젯 확인
+2. 현재 서산공항(RKTP) 기상 데이터(풍향, 풍속, 시정, 온도 등) 표시 확인
+3. API 키가 유효하지 않을 경우 "데이터 없음" 상태가 시각적으로 표시되는지 확인
+
+---
+
+## 11. 트러블슈팅
 
 ### Kafka 연결 실패
 
@@ -504,3 +684,9 @@ docker exec birdybuddy-namenode hdfs dfsadmin -safemode leave
 ### MinIO 버킷 미생성
 
 Backend 또는 AI Worker가 버킷을 찾지 못할 경우, MinIO 콘솔(`http://<host>:9001`)에 접속하여 `birdybuddy` 버킷을 수동 생성합니다.
+
+### 기상청 API 응답 없음 (타임아웃)
+
+- `KMA_API_HUB_AUTH_KEY` 값이 올바른지 확인
+- API Hub 서비스 상태 확인: https://apihub.kma.go.kr
+- `KMA_READ_TIMEOUT_MILLIS` 값을 늘려서 재시도 (기본값: 12000ms)

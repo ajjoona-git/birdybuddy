@@ -38,7 +38,7 @@ INSERT INTO line_chart_month (year, month, bird_count, sensor_type) VALUES
 (2026,  1,  60, 'CCTV'), (2026,  2,  78, 'CCTV'), (2026,  3, 110, 'CCTV');
 
 -- ============================================================
--- 3. line_chart_day (최근 30일: 2026-02-26 ~ 2026-03-27)
+-- 3. line_chart_day (최근 30일: CURRENT_DATE-29 ~ CURRENT_DATE)
 -- ============================================================
 INSERT INTO line_chart_day (year, month, day, bird_count, sensor_type)
 SELECT
@@ -47,7 +47,7 @@ SELECT
     EXTRACT(DAY   FROM d)::INT,
     (30 + (SIN(EXTRACT(DOY FROM d) * 0.3) * 20 + random() * 30))::INT,
     'RADAR'
-FROM generate_series('2026-02-26'::date, '2026-03-27'::date, '1 day'::interval) d;
+FROM generate_series(CURRENT_DATE - 29, CURRENT_DATE, '1 day'::interval) d;
 
 INSERT INTO line_chart_day (year, month, day, bird_count, sensor_type)
 SELECT
@@ -56,25 +56,47 @@ SELECT
     EXTRACT(DAY   FROM d)::INT,
     (10 + (random() * 20))::INT,
     'CCTV'
-FROM generate_series('2026-02-26'::date, '2026-03-27'::date, '1 day'::interval) d;
+FROM generate_series(CURRENT_DATE - 29, CURRENT_DATE, '1 day'::interval) d;
 
 -- ============================================================
--- 4. line_chart_hour (오늘 0~23시: 2026-03-27)
+-- 4. line_chart_hour (최근 48시간: 어제 0시 ~ 오늘 23시)
 --    새벽/저녁에 활동 많은 패턴
 -- ============================================================
 INSERT INTO line_chart_hour (year, month, day, hour, bird_count, sensor_type)
 SELECT
-    2026, 3, 27, h,
-    GREATEST(1, (40 * EXP(-((h - 6)^2)::float / 8) + 35 * EXP(-((h - 18)^2)::float / 8) + random() * 10)::INT),
+    EXTRACT(YEAR  FROM t)::INT,
+    EXTRACT(MONTH FROM t)::INT,
+    EXTRACT(DAY   FROM t)::INT,
+    EXTRACT(HOUR  FROM t)::INT,
+    GREATEST(1, (
+        40 * EXP(-((EXTRACT(HOUR FROM t) - 6)^2)::float / 8)
+        + 35 * EXP(-((EXTRACT(HOUR FROM t) - 18)^2)::float / 8)
+        + random() * 10
+    )::INT),
     'RADAR'
-FROM generate_series(0, 23) h;
+FROM generate_series(
+    date_trunc('day', NOW()) - INTERVAL '1 day',
+    date_trunc('day', NOW()) + INTERVAL '23 hours',
+    '1 hour'::interval
+) t;
 
 INSERT INTO line_chart_hour (year, month, day, hour, bird_count, sensor_type)
 SELECT
-    2026, 3, 27, h,
-    GREATEST(1, (15 * EXP(-((h - 6)^2)::float / 8) + 12 * EXP(-((h - 18)^2)::float / 8) + random() * 5)::INT),
+    EXTRACT(YEAR  FROM t)::INT,
+    EXTRACT(MONTH FROM t)::INT,
+    EXTRACT(DAY   FROM t)::INT,
+    EXTRACT(HOUR  FROM t)::INT,
+    GREATEST(1, (
+        15 * EXP(-((EXTRACT(HOUR FROM t) - 6)^2)::float / 8)
+        + 12 * EXP(-((EXTRACT(HOUR FROM t) - 18)^2)::float / 8)
+        + random() * 5
+    )::INT),
     'CCTV'
-FROM generate_series(0, 23) h;
+FROM generate_series(
+    date_trunc('day', NOW()) - INTERVAL '1 day',
+    date_trunc('day', NOW()) + INTERVAL '23 hours',
+    '1 hour'::interval
+) t;
 
 -- ============================================================
 -- 5. long_term_radar_heatmap
