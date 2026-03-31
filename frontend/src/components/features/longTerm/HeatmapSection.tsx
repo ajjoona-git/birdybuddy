@@ -10,9 +10,11 @@ const periods = [
 ];
 
 const altitudes = [
-  { id: '1000', label: '1000m' },
-  { id: '3000', label: '3000m' },
-  { id: '5000', label: '5000m' },
+  { id: '100', label: '100' },
+  { id: '300', label: '300' },
+  { id: '500', label: '500' },
+  { id: '800', label: '800' },
+  { id: '1000', label: '1000' },
 ];
 
 export const HeatmapSection = () => {
